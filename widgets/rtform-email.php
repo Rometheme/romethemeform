@@ -16,7 +16,7 @@ class RTForm_Email extends \Elementor\Widget_Base
     }
     public function get_icon()
     {
-        return 'rform-widget-icon rtmicon rtmicon-email-form';
+        return 'rkit-widget-icon rtmicon rtmicon-email-form';
     }
 
     public function show_in_panel()

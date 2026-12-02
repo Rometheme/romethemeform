@@ -3,7 +3,7 @@
 /**
  * Plugin Name:       RTMForm Builder
  * Description:       The Advanced Form Builder for Elementor 
- * Version:           1.2.5
+ * Version:           1.2.8
  * Author:            Rometheme
  * Author URI: 	  	  https://rometheme.net/
  * License : 		  GPLv3
@@ -61,6 +61,7 @@ class RomeThemeForm
             add_action('rform_notices', [$this, 'rform_notice']);
             // do_action('rform_notices');
             add_action('elementor/editor/before_enqueue_styles', [RomethemeFormPlugin\Plugin::class, 'enqueue_frontend']);
+
         }
     }
 
@@ -84,7 +85,7 @@ class RomeThemeForm
 
     static function rform_version()
     {
-        return '1.2.5';
+        return '1.2.8';
     }
 
 
@@ -186,19 +187,33 @@ class RomeThemeForm
         return self::plugin_url() . 'controls/';
     }
 
+    private function rtmform_is_themebuilder_request(): bool
+    {
+        global $pagenow;
+
+        return (
+            'admin.php' === $pagenow
+            && isset($_GET['page'], $_GET['path'])
+            && 'rtmkit' === sanitize_key(wp_unslash($_GET['page']))
+            && 'themebuilder' === sanitize_key(wp_unslash($_GET['path']))
+        );
+    }
+
+
+
     public function missing_elementor()
     {
         $btn = array(
             'default_class' => 'button',
-            'class'         => 'button-primary ', // button-primary button-secondary button-small button-large button-link
+            'class' => 'button-primary ', // button-primary button-secondary button-small button-large button-link
         );
 
         if (file_exists(WP_PLUGIN_DIR . '/elementor/elementor.php')) {
             $btn['text'] = esc_html__('Activate Elementor', 'romethemeform');
-            $btn['url']  = wp_nonce_url('plugins.php?action=activate&plugin=elementor/elementor.php&plugin_status=all&paged=1', 'activate-plugin_elementor/elementor.php');
+            $btn['url'] = wp_nonce_url('plugins.php?action=activate&plugin=elementor/elementor.php&plugin_status=all&paged=1', 'activate-plugin_elementor/elementor.php');
         } else {
             $btn['text'] = esc_html__('Install Elementor', 'romethemeform');
-            $btn['url']  = wp_nonce_url(self_admin_url('update.php?action=install-plugin&plugin=elementor'), 'install-plugin_elementor');
+            $btn['url'] = wp_nonce_url(self_admin_url('update.php?action=install-plugin&plugin=elementor'), 'install-plugin_elementor');
         }
 
         $message = sprintf(
@@ -237,15 +252,15 @@ class RomeThemeForm
     {
         $btn = array(
             'default_class' => 'button',
-            'class'         => 'button-primary ', // button-primary button-secondary button-small button-large button-link
+            'class' => 'button-primary ', // button-primary button-secondary button-small button-large button-link
         );
 
         if (file_exists(WP_PLUGIN_DIR . '/rometheme-for-elementor/RomeTheme.php')) {
             $btn['text'] = esc_html__('Activate RomethemeKit For Elementor', 'romethemeform');
-            $btn['url']  = wp_nonce_url('plugins.php?action=activate&plugin=rometheme-for-elementor/RomeTheme.php&plugin_status=all&paged=1', 'activate-plugin_rometheme-for-elementor/RomeTheme.php');
+            $btn['url'] = wp_nonce_url('plugins.php?action=activate&plugin=rometheme-for-elementor/RomeTheme.php&plugin_status=all&paged=1', 'activate-plugin_rometheme-for-elementor/RomeTheme.php');
         } else {
             $btn['text'] = esc_html__('Install RomethemeKit For Elementor', 'romethemeform');
-            $btn['url']  = wp_nonce_url(self_admin_url('update.php?action=install-plugin&plugin=rometheme-for-elementor'), 'install-plugin_rometheme-for-elementor');
+            $btn['url'] = wp_nonce_url(self_admin_url('update.php?action=install-plugin&plugin=rometheme-for-elementor'), 'install-plugin_rometheme-for-elementor');
         }
 
         $message = sprintf(
@@ -309,14 +324,20 @@ class RomeThemeForm
 
     public function rform_notice()
     {
+        if (!current_user_can('manage_options')) {
+            return;
+        }
         $rform_hasbeen_rated = get_user_meta(get_current_user_id(), 'rform-hasbeen-rated');
         if (empty($rform_hasbeen_rated)) {
-            add_action('admin_notices',  [\RomethemeFormPlugin\Plugin::class, 'rform_notice_raw']);
+            add_action('admin_notices', [\RomethemeFormPlugin\Plugin::class, 'rform_notice_raw']);
         }
     }
 
     function remove_notice()
     {
+        if (!current_user_can('manage_options')) {
+            wp_die(__('You do not have sufficient permissions to access this page.'));
+        }
         $userid = get_current_user_id();
         add_user_meta($userid, 'rform-hasbeen-rated', 'true');
     }

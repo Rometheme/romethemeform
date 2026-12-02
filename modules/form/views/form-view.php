@@ -458,9 +458,7 @@ $rtform = new WP_Query($arg);
             </div>
             <button id="rform-save-editor-btn" class="elementor-button elementor-button-success elementor-modal-iframe-btn-control"><?php echo esc_html__('SAVE & CLOSE', 'romethemeform') ?></button>
         </div>
-        <div class="elementor-editor-container">
-            <iframe class="ifr-editor" id="rform-elementor-editor" src="" frameborder="0"></iframe>
-        </div>
+      
     </div>
 </div>
 

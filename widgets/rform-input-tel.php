@@ -16,7 +16,7 @@ class RForm_Phone extends \Elementor\Widget_Base
     }
     public function get_icon()
     {
-        return 'rform-widget-icon rtmicon rtmicon-telephone';
+        return 'rkit-widget-icon rtmicon rtmicon-telephone';
     }
 
     public function show_in_panel()

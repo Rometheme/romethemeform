@@ -16,7 +16,7 @@ class RTForm_Date extends \Elementor\Widget_Base
     }
     public function get_icon()
     {
-        return 'rform-widget-icon rtmicon rtmicon-date-form';
+        return 'rkit-widget-icon rtmicon rtmicon-date-form';
     }
 
     public function show_in_panel()

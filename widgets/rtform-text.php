@@ -16,7 +16,7 @@ class RTForm_Text extends \Elementor\Widget_Base
     }
     public function get_icon()
     {
-        return 'rform-widget-icon rtmicon rtmicon-text-form';
+        return 'rkit-widget-icon rtmicon rtmicon-text-form';
     }
 
     public function show_in_panel()

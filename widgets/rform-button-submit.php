@@ -16,7 +16,7 @@ class Rform_Button_Submit extends \Elementor\Widget_Base
 
     public function get_icon()
     {
-        return 'rform-widget-icon rtmicon rtmicon-submit-button';
+        return 'rkit-widget-icon rtmicon rtmicon-submit-button';
     }
 
     public function get_categories()

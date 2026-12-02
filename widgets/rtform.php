@@ -12,7 +12,7 @@ class RForm extends \Elementor\Widget_Base
     }
     public function get_icon()
     {
-        return 'rform-widget-icon rtmicon rtmicon-form';
+        return 'rkit-widget-icon rtmicon rtmicon-form';
     }
     public function get_categories()
     {
@@ -42,6 +42,25 @@ class RForm extends \Elementor\Widget_Base
             'label' => esc_html('Select Form'),
             'type' => 'rform_control',
         ]);
+
+        $this->end_controls_section();
+
+        $this->start_controls_section('redirect_after_success_section', [
+            'label' => esc_html('Redirect After Success'),
+            'tab' => \Elementor\Controls_Manager::TAB_CONTENT
+        ]);
+
+        $this->add_control(
+            'redirect_url',
+            [
+                'label' => esc_html__('Redirect After Success', 'textdomain'),
+                'type' => \Elementor\Controls_Manager::URL,
+                'options' => false,
+                'label_block' => true,
+                'description' => esc_html('Enter a URL to redirect users after submitting, or leave empty to stay on this page.')
+            ]
+        );
+
         $this->end_controls_section();
 
         $this->start_controls_section('success_style', [
@@ -57,6 +76,7 @@ class RForm extends \Elementor\Widget_Base
                 'fixed' => esc_html('Fixed'),
                 'relative' => esc_html('Relative'),
             ],
+            'default' => 'fixed',
             'selectors' => [
                 '{{WRAPPER}} .success-submit' => 'position : {{VALUE}}'
             ]
@@ -189,36 +209,36 @@ class RForm extends \Elementor\Widget_Base
         );
 
         $this->add_responsive_control(
-			'success_padding',
-			[
-				'label' => esc_html__( 'Padding', 'textdomain' ),
-				'type' => \Elementor\Controls_Manager::DIMENSIONS,
-				'size_units' => [ 'px', '%', 'em', 'rem', 'custom' ],
-				'selectors' => [
-					'{{WRAPPER}} .success-submit .success-body' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
-				],
-			]
-		);
+            'success_padding',
+            [
+                'label' => esc_html__('Padding', 'textdomain'),
+                'type' => \Elementor\Controls_Manager::DIMENSIONS,
+                'size_units' => ['px', '%', 'em', 'rem', 'custom'],
+                'selectors' => [
+                    '{{WRAPPER}} .success-submit .success-body' => 'padding: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+                ],
+            ]
+        );
 
         $this->add_responsive_control(
-			'success_radius',
-			[
-				'label' => esc_html__( 'Border Radius', 'textdomain' ),
-				'type' => \Elementor\Controls_Manager::DIMENSIONS,
-				'size_units' => [ 'px', '%', 'em', 'rem', 'custom' ],
-				'selectors' => [
-					'{{WRAPPER}} .success-submit' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
-				],
-			]
-		);
+            'success_radius',
+            [
+                'label' => esc_html__('Border Radius', 'textdomain'),
+                'type' => \Elementor\Controls_Manager::DIMENSIONS,
+                'size_units' => ['px', '%', 'em', 'rem', 'custom'],
+                'selectors' => [
+                    '{{WRAPPER}} .success-submit' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+                ],
+            ]
+        );
 
         $this->add_group_control(
-			\Elementor\Group_Control_Box_Shadow::get_type(),
-			[
-				'name' => 'box_shadow',
-				'selector' => '{{WRAPPER}} .success-submit',
-			]
-		);
+            \Elementor\Group_Control_Box_Shadow::get_type(),
+            [
+                'name' => 'box_shadow',
+                'selector' => '{{WRAPPER}} .success-submit',
+            ]
+        );
 
         $this->add_control(
             'hr',
@@ -244,12 +264,12 @@ class RForm extends \Elementor\Widget_Base
         );
 
         $this->add_group_control(
-			\Elementor\Group_Control_Border::get_type(),
-			[
-				'name' => 'success_border',
-				'selector' => '{{WRAPPER}} .success-submit',
-			]
-		);
+            \Elementor\Group_Control_Border::get_type(),
+            [
+                'name' => 'success_border',
+                'selector' => '{{WRAPPER}} .success-submit',
+            ]
+        );
 
         $this->add_control(
             'hr_2',
@@ -259,170 +279,170 @@ class RForm extends \Elementor\Widget_Base
         );
 
         $this->add_control(
-			'success_blur',
-			[
-				'label' => esc_html__( 'Blur Effect', 'textdomain' ),
-				'type' => \Elementor\Controls_Manager::SLIDER,
-				'size_units' => [ 'px' ],
-				'range' => [
-					'px' => [
-						'min' => 0,
-						'max' => 50,
-						'step' => 1,
-					],
-				],
-				'selectors' => [
-					'{{WRAPPER}} .success-submit' => 'backdrop-filter: blur({{SIZE}}{{UNIT}});',
-				],
-			]
-		);
+            'success_blur',
+            [
+                'label' => esc_html__('Blur Effect', 'textdomain'),
+                'type' => \Elementor\Controls_Manager::SLIDER,
+                'size_units' => ['px'],
+                'range' => [
+                    'px' => [
+                        'min' => 0,
+                        'max' => 50,
+                        'step' => 1,
+                    ],
+                ],
+                'selectors' => [
+                    '{{WRAPPER}} .success-submit' => 'backdrop-filter: blur({{SIZE}}{{UNIT}});',
+                ],
+            ]
+        );
 
         $this->end_controls_section();
 
-        $this->start_controls_section('success_title' , [
+        $this->start_controls_section('success_title', [
             'label' => esc_html('Success Title'),
             'tab' => \Elementor\Controls_Manager::TAB_STYLE
         ]);
 
         $this->add_group_control(
-			\Elementor\Group_Control_Typography::get_type(),
-			[
-				'name' => 'success_title_typography',
-				'selector' => '{{WRAPPER}} .success-title',
-			]
-		);
+            \Elementor\Group_Control_Typography::get_type(),
+            [
+                'name' => 'success_title_typography',
+                'selector' => '{{WRAPPER}} .success-title',
+            ]
+        );
 
         $this->add_control(
-			'title_color',
-			[
-				'label' => esc_html__( 'Text Color', 'textdomain' ),
-				'type' => \Elementor\Controls_Manager::COLOR,
-				'selectors' => [
-					'{{WRAPPER}} .success-title' => 'color: {{VALUE}}',
-				],
-			]
-		);
+            'title_color',
+            [
+                'label' => esc_html__('Text Color', 'textdomain'),
+                'type' => \Elementor\Controls_Manager::COLOR,
+                'selectors' => [
+                    '{{WRAPPER}} .success-title' => 'color: {{VALUE}}',
+                ],
+            ]
+        );
 
         $this->add_group_control(
-			\Elementor\Group_Control_Text_Shadow::get_type(),
-			[
-				'name' => 'title_shadow',
-				'selector' => '{{WRAPPER}} .success-title',
-			]
-		);
+            \Elementor\Group_Control_Text_Shadow::get_type(),
+            [
+                'name' => 'title_shadow',
+                'selector' => '{{WRAPPER}} .success-title',
+            ]
+        );
 
         $this->add_group_control(
-			\Elementor\Group_Control_Text_Stroke::get_type(),
-			[
-				'name' => 'title_stroke',
-				'selector' => '{{WRAPPER}} .success-title',
-			]
-		);
+            \Elementor\Group_Control_Text_Stroke::get_type(),
+            [
+                'name' => 'title_stroke',
+                'selector' => '{{WRAPPER}} .success-title',
+            ]
+        );
 
         $this->end_controls_section();
 
-        $this->start_controls_section('success_decscription' , [
+        $this->start_controls_section('success_decscription', [
             'label' => esc_html('Success Description'),
             'tab' => \Elementor\Controls_Manager::TAB_STYLE
         ]);
 
         $this->add_group_control(
-			\Elementor\Group_Control_Typography::get_type(),
-			[
-				'name' => 'success_description_typography',
-				'selector' => '{{WRAPPER}} .success-description',
-			]
-		);
+            \Elementor\Group_Control_Typography::get_type(),
+            [
+                'name' => 'success_description_typography',
+                'selector' => '{{WRAPPER}} .success-description',
+            ]
+        );
 
         $this->add_control(
-			'description_color',
-			[
-				'label' => esc_html__( 'Text Color', 'textdomain' ),
-				'type' => \Elementor\Controls_Manager::COLOR,
-				'selectors' => [
-					'{{WRAPPER}} .success-description' => 'color: {{VALUE}}',
-				],
-			]
-		);
-
-         $this->add_group_control(
-			\Elementor\Group_Control_Text_Shadow::get_type(),
-			[
-				'name' => 'description_shadow',
-				'selector' => '{{WRAPPER}} .success-description',
-			]
-		);
+            'description_color',
+            [
+                'label' => esc_html__('Text Color', 'textdomain'),
+                'type' => \Elementor\Controls_Manager::COLOR,
+                'selectors' => [
+                    '{{WRAPPER}} .success-description' => 'color: {{VALUE}}',
+                ],
+            ]
+        );
 
         $this->add_group_control(
-			\Elementor\Group_Control_Text_Stroke::get_type(),
-			[
-				'name' => 'description_stroke',
-				'selector' => '{{WRAPPER}} .success-description',
-			]
-		);
+            \Elementor\Group_Control_Text_Shadow::get_type(),
+            [
+                'name' => 'description_shadow',
+                'selector' => '{{WRAPPER}} .success-description',
+            ]
+        );
+
+        $this->add_group_control(
+            \Elementor\Group_Control_Text_Stroke::get_type(),
+            [
+                'name' => 'description_stroke',
+                'selector' => '{{WRAPPER}} .success-description',
+            ]
+        );
 
         $this->end_controls_section();
 
-        $this->start_controls_section('success_icon' , [
+        $this->start_controls_section('success_icon', [
             'label' => esc_html('Success Icon'),
             'tab' => \Elementor\Controls_Manager::TAB_STYLE
         ]);
 
         $this->add_control(
-			'icon_color',
-			[
-				'label' => esc_html__( 'Icon Color', 'textdomain' ),
-				'type' => \Elementor\Controls_Manager::COLOR,
-				'selectors' => [
-					'{{WRAPPER}} .success-icon' => 'color: {{VALUE}}; fill: {{VALUE}}',
-				],
-			]
-		);
+            'icon_color',
+            [
+                'label' => esc_html__('Icon Color', 'textdomain'),
+                'type' => \Elementor\Controls_Manager::COLOR,
+                'selectors' => [
+                    '{{WRAPPER}} .success-icon' => 'color: {{VALUE}}; fill: {{VALUE}}',
+                ],
+            ]
+        );
 
         $this->add_responsive_control(
-			'icon_size',
-			[
-				'type' => \Elementor\Controls_Manager::SLIDER,
-				'label' => esc_html__( 'Icon Size', 'textdomain' ),
-				'size_units' => [ 'px', 'em', 'rem', 'custom' ],
-				'range' => [
-					'px' => [
-						'min' => 1,
-						'max' => 200,
-					],
-				],
+            'icon_size',
+            [
+                'type' => \Elementor\Controls_Manager::SLIDER,
+                'label' => esc_html__('Icon Size', 'textdomain'),
+                'size_units' => ['px', 'em', 'rem', 'custom'],
+                'range' => [
+                    'px' => [
+                        'min' => 1,
+                        'max' => 200,
+                    ],
+                ],
                 'selectors' => [
                     '{{WRAPPER}} .success-icon' => 'width: {{SIZE}}{{UNIT}}; height : {{SIZE}}{{UNIT}}; font-size : {{SIZE}}{{UNIT}}'
                 ]
-			]
-		);
+            ]
+        );
 
-         $this->add_responsive_control(
-			'icon_spacing',
-			[
-				'type' => \Elementor\Controls_Manager::SLIDER,
-				'label' => esc_html__( 'Icon Spacing', 'textdomain' ),
-				'size_units' => [ 'px', 'em', 'rem', 'custom' ],
-				'range' => [
-					'px' => [
-						'min' => 1,
-						'max' => 200,
-					],
-				],
+        $this->add_responsive_control(
+            'icon_spacing',
+            [
+                'type' => \Elementor\Controls_Manager::SLIDER,
+                'label' => esc_html__('Icon Spacing', 'textdomain'),
+                'size_units' => ['px', 'em', 'rem', 'custom'],
+                'range' => [
+                    'px' => [
+                        'min' => 1,
+                        'max' => 200,
+                    ],
+                ],
                 'selectors' => [
                     '{{WRAPPER}} .success-icon' => 'margin-right: {{SIZE}}{{UNIT}};'
                 ]
-			]
-		);
+            ]
+        );
 
         $this->end_controls_section();
 
-        $this->start_controls_section('success_close' , [
+        $this->start_controls_section('success_close', [
             'label' => esc_html('Close Button'),
             'tab' => \Elementor\Controls_Manager::TAB_STYLE
         ]);
 
-        $this->add_control('close_text' , [
+        $this->add_control('close_text', [
             'label' => esc_html('Close Text'),
             'type' => \Elementor\Controls_Manager::TEXT,
             'default' => '✖',
@@ -432,108 +452,108 @@ class RForm extends \Elementor\Widget_Base
         ]);
 
         $this->add_group_control(
-			\Elementor\Group_Control_Typography::get_type(),
-			[
-				'name' => 'close_typography',
-				'selector' => '{{WRAPPER}} .close-msg',
-			]
-		);
+            \Elementor\Group_Control_Typography::get_type(),
+            [
+                'name' => 'close_typography',
+                'selector' => '{{WRAPPER}} .close-msg',
+            ]
+        );
 
         $this->add_control(
-			'close_radius',
-			[
-				'label' => esc_html__( 'Border Radius', 'textdomain' ),
-				'type' => \Elementor\Controls_Manager::DIMENSIONS,
-				'size_units' => [ 'px', '%', 'em', 'rem', 'custom' ],
-				'selectors' => [
-					'{{WRAPPER}} .close-msg' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
-				],
-			]
-		);
+            'close_radius',
+            [
+                'label' => esc_html__('Border Radius', 'textdomain'),
+                'type' => \Elementor\Controls_Manager::DIMENSIONS,
+                'size_units' => ['px', '%', 'em', 'rem', 'custom'],
+                'selectors' => [
+                    '{{WRAPPER}} .close-msg' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};',
+                ],
+            ]
+        );
 
 
         $this->start_controls_tabs('close_tabs');
 
-        $this->start_controls_tab('close_tab_normal' , ['label' => esc_html('Normal')]);
+        $this->start_controls_tab('close_tab_normal', ['label' => esc_html('Normal')]);
 
-        	$this->add_control(
-			'close_color_normal',
-			[
-				'label' => esc_html__( 'Color', 'textdomain' ),
-				'type' => \Elementor\Controls_Manager::COLOR,
-				'selectors' => [
-					'{{WRAPPER}} .close-msg' => 'color: {{VALUE}}',
-				],
-			]
-		);
+        $this->add_control(
+            'close_color_normal',
+            [
+                'label' => esc_html__('Color', 'textdomain'),
+                'type' => \Elementor\Controls_Manager::COLOR,
+                'selectors' => [
+                    '{{WRAPPER}} .close-msg' => 'color: {{VALUE}}',
+                ],
+            ]
+        );
 
         $this->add_group_control(
-			\Elementor\Group_Control_Background::get_type(),
-			[
-				'name' => 'close_background_normal',
-				'types' => [ 'classic', 'gradient' ],
+            \Elementor\Group_Control_Background::get_type(),
+            [
+                'name' => 'close_background_normal',
+                'types' => ['classic', 'gradient'],
                 'exclude' => ['image'],
-				'selector' => '{{WRAPPER}} .close-msg',
-			]
-		);
+                'selector' => '{{WRAPPER}} .close-msg',
+            ]
+        );
 
         $this->add_group_control(
-			\Elementor\Group_Control_Border::get_type(),
-			[
-				'name' => 'close_border_normal',
-				'selector' => '{{WRAPPER}} .close-msg',
-			]
-		);
+            \Elementor\Group_Control_Border::get_type(),
+            [
+                'name' => 'close_border_normal',
+                'selector' => '{{WRAPPER}} .close-msg',
+            ]
+        );
 
         $this->add_group_control(
-			\Elementor\Group_Control_Box_Shadow::get_type(),
-			[
-				'name' => 'close_box_shadow_normal',
-				'selector' => '{{WRAPPER}} .close-msg',
-			]
-		);
+            \Elementor\Group_Control_Box_Shadow::get_type(),
+            [
+                'name' => 'close_box_shadow_normal',
+                'selector' => '{{WRAPPER}} .close-msg',
+            ]
+        );
 
 
         $this->end_controls_tab();
 
-        $this->start_controls_tab('close_tab_hover' , ['label' => esc_html('Hover')]);
+        $this->start_controls_tab('close_tab_hover', ['label' => esc_html('Hover')]);
 
-        	$this->add_control(
-			'close_color_hover',
-			[
-				'label' => esc_html__( 'Color', 'textdomain' ),
-				'type' => \Elementor\Controls_Manager::COLOR,
-				'selectors' => [
-					'{{WRAPPER}} .close-msg:hover' => 'color: {{VALUE}}',
-				],
-			]
-		);
+        $this->add_control(
+            'close_color_hover',
+            [
+                'label' => esc_html__('Color', 'textdomain'),
+                'type' => \Elementor\Controls_Manager::COLOR,
+                'selectors' => [
+                    '{{WRAPPER}} .close-msg:hover' => 'color: {{VALUE}}',
+                ],
+            ]
+        );
 
         $this->add_group_control(
-			\Elementor\Group_Control_Background::get_type(),
-			[
-				'name' => 'close_background_hover',
-				'types' => [ 'classic', 'gradient' ],
+            \Elementor\Group_Control_Background::get_type(),
+            [
+                'name' => 'close_background_hover',
+                'types' => ['classic', 'gradient'],
                 'exclude' => ['image'],
-				'selector' => '{{WRAPPER}} .close-msg:hover',
-			]
-		);
+                'selector' => '{{WRAPPER}} .close-msg:hover',
+            ]
+        );
 
         $this->add_group_control(
-			\Elementor\Group_Control_Border::get_type(),
-			[
-				'name' => 'close_border_hover',
-				'selector' => '{{WRAPPER}} .close-msg:hover',
-			]
-		);
+            \Elementor\Group_Control_Border::get_type(),
+            [
+                'name' => 'close_border_hover',
+                'selector' => '{{WRAPPER}} .close-msg:hover',
+            ]
+        );
 
         $this->add_group_control(
-			\Elementor\Group_Control_Box_Shadow::get_type(),
-			[
-				'name' => 'close_box_shadow_hover',
-				'selector' => '{{WRAPPER}} .close-msg:hover',
-			]
-		);
+            \Elementor\Group_Control_Box_Shadow::get_type(),
+            [
+                'name' => 'close_box_shadow_hover',
+                'selector' => '{{WRAPPER}} .close-msg:hover',
+            ]
+        );
 
 
         $this->end_controls_tab();
@@ -546,7 +566,14 @@ class RForm extends \Elementor\Widget_Base
     {
         $settings = $this->get_settings_for_display();
         $form_id = $settings['form-control'];
-        $shortcode = '[rform form_id=' . $form_id . ']';
+
+        $safe_form_id = esc_attr($form_id);
+        $redirect_url = !empty($settings['redirect_url']['url']) ? esc_url($settings['redirect_url']['url']) : '';
+
+        $shortcode = $redirect_url
+            ? "[rform form_id=\"{$safe_form_id}\" redirect_url=\"{$redirect_url}\"]"
+            : "[rform form_id=\"{$safe_form_id}\"]";
+
         echo do_shortcode($shortcode);
     }
 }

@@ -14,7 +14,7 @@ class Rform_GDPR extends \Elementor\Widget_Base
 
     public function get_icon()
     {
-        return 'rform-widget-icon rtmicon rtmicon-checkbox';
+        return 'rkit-widget-icon rtmicon rtmicon-checkbox';
     }
 
     public function get_categories()

@@ -16,7 +16,8 @@ class Form
         $this->url = \RomeThemeForm::module_url() . 'form/';
         add_action('init', [$this, 'romethemeform_template_post_type'], 99);
         add_action('init', [$this, 'register_post_meta'], 99);
-        add_action('admin_menu', [$this, 'add_form_menu']);
+        // add_action('admin_menu', [$this, 'add_form_menu']);
+        $this->compare_metadata_widget();
         add_action('admin_enqueue_scripts', [$this, 'enqueue_romethemeform_scripts']);
         if (wp_doing_ajax()) {
             add_action('wp_ajax_rtformnewform', [$this, 'rtformnewform']);
@@ -25,9 +26,39 @@ class Form
             add_action('wp_ajax_nopriv_rformsendform', [$this, 'rformsendform']);
             add_action('wp_ajax_export_entries', [$this, 'export_entries']);
             add_action('wp_ajax_get_form_data', [$this, 'get_form_data']);
+            add_action('wp_ajax_save_recaptcha_settings', [$this, 'save_recaptcha_settings']);
+            add_action('wp_ajax_get_recaptcha_settings_version', [$this, 'get_recaptcha_settings_version']);
+            add_action(
+                'wp_ajax_rformuploadfile',
+                [$this, 'rform_ajax_upload_file_handler']
+            );
+            add_action(
+                'wp_ajax_nopriv_rformuploadfile',
+                [$this, 'rform_ajax_upload_file_handler']
+            );
         }
         add_filter('single_template', array($this, 'load_canvas_template'));
         add_shortcode('rform', [$this, 'rform_shortcode']);
+        add_filter('rtmkit_menus', function ($menus) {
+            $menus['settings']['form_settings'] = [
+                'title' => esc_html__('Form Settings', 'romethemeform'),
+                'capability' => 'manage_options',
+                'menu_slug' => 'rtmkit&path=form_settings',
+                'function' => [$this, 'rtmkit_root_page'],
+                'render_view' => \RomethemeForm::module_dir() . 'form/views/form_settings.php',
+            ];
+            return $menus;
+        });
+        add_filter('rtmkit_themebuilder', function ($themebuilder) {
+            $themebuilder['form'] = [
+                'name' => 'form',
+                'title' => 'Form'
+            ];
+            return $themebuilder;
+        });
+
+        add_action('elementor/editor/before_enqueue_scripts', [$this, 'rtmformpro_js']);
+
     }
 
     function add_form_menu()
@@ -51,6 +82,82 @@ class Form
         }
     }
 
+    private function get_rtmform_pro_widget()
+    {
+        return [
+            "login" => [
+                "name" => "Login",
+                "icon" => "eicon-lock-user",
+                "status" => true
+            ],
+            "register" => [
+                "name" => "Register",
+                "icon" => "rtmicon rtmicon-person-add",
+                "status" => true
+            ],
+            "multistep" => [
+                "name" => "Multi Step Form",
+                "icon" => "eicon-form-horizontal",
+                "status" => true
+            ],
+            "nextstep" => [
+                "name" => "Next Step",
+                "icon" => "rtmicon rtmicon-arrow-right",
+                "status" => true
+            ],
+            "previousstep" => [
+                "name" => "Previous Step",
+                "icon" => "rtmicon rtmicon-arrow-left",
+                "status" => true
+            ],
+            "fileupload" => [
+                "name" => "File Upload",
+                "icon" => "rtmicon rtmicon-file-arrow-down",
+                "status" => true
+            ],
+            "calculation" => [
+                "name" => "Calculation",
+                "icon" => "rtmicon rtmicon-calculate",
+                "status" => true
+            ],
+            "choose" => [
+                "name" => "Advanced Selection",
+                "icon" => "eicon-atomic-checkbox",
+                "status" => true
+            ],
+            "calendar" => [
+                "name" => "Calendar",
+                "icon" => "rtmicon rtmicon-calendar",
+                "status" => true
+            ],
+            "summary" => [
+                "name" => "Summary",
+                "icon" => "eicon-post-content",
+                "status" => true
+            ],
+            "simplerepeater" => [
+                "name" => "Simple Repeater",
+                "icon" => "eicon-inner-section",
+                "status" => true
+            ],
+            "rating" => [
+                "name" => "Rating",
+                "icon" => "eicon-rating",
+                "status" => true
+            ],
+            "google_map_location" => [
+                "name" => "Google Map Location",
+                "icon" => "eicon-google-maps",
+                "status" => true
+            ],
+            "multi_select" => [
+                "name" => "Multi Select",
+                "icon" => "eicon-select",
+                "status" => true
+            ]
+        ];
+    }
+
     function enqueue_romethemeform_scripts()
     {
         $form_nonce = wp_create_nonce('rform_form_ajax_nonce');
@@ -66,7 +173,7 @@ class Form
                     'rest_url' => rest_url('wp/v2/romethemeform_form/'),
                     'nonce' => $form_nonce
                 ));
-                wp_localize_script('rform-js', 'romethemeform_url', ['form_url' =>  admin_url() . 'admin.php?page=romethemeform-form']);
+                wp_localize_script('rform-js', 'romethemeform_url', ['form_url' => admin_url() . 'admin.php?page=romethemeform-form']);
             }
         } else {
             if ($screen->id === 'romethemekit_page_themebuilder' || str_contains($screen->id, 'rtmkit')) {
@@ -76,63 +183,78 @@ class Form
                     'rest_url' => rest_url('wp/v2/romethemeform_form/'),
                     'nonce' => $form_nonce
                 ));
-                wp_localize_script('rform-js', 'romethemeform_url', ['form_url' =>  admin_url() . 'admin.php?page=themebuilder&themebuilder=form']);
+                wp_localize_script('rform-js', 'romethemeform_url', ['form_url' => admin_url() . 'admin.php?page=themebuilder&themebuilder=form']);
             }
         }
     }
 
+    public function rtmformpro_js()
+    {
+        if (\Elementor\Plugin::$instance->editor->is_edit_mode()) {
+            wp_enqueue_script('rtmformprojs', $this->url . 'assets/js/rtmformpro.js', ['jquery', 'wp-i18n'], RTM_KIT_VERSION, true);
+            wp_localize_script('rtmformprojs', 'rtmformpro', [
+                'is_pro' => \RTMKit\Core\Plugin::instance()->pro_is_active() && is_plugin_active('rtm-form-pro/rtm-form-pro.php') ? 'true' : 'false',
+                'widgets' => $this->get_rtmform_pro_widget(),
+                // URL-nya dibentuk di PHP karena memuat kode situs dan versi plugin.
+                'upgrade_url' => \RTMKit\Modules\Telemetry\UpgradeLink::urls([
+                    'category' => ['editor.pro_category'],
+                    'dialog' => ['editor.pro_widget_dialog'],
+                ])
+            ]);
+        }
+    }
 
     function romethemeform_template_post_type()
     {
         $labels = array(
-            'name'               => esc_html__('Rometheme Form Templates', 'romethemeform'),
-            'singular_name'      => esc_html__('Templates', 'romethemeform'),
-            'menu_name'          => esc_html__('Form', 'romethemeform'),
-            'name_admin_bar'     => esc_html__('Form', 'romethemeform'),
-            'add_new'            => esc_html__('Add New', 'romethemeform'),
-            'add_new_item'       => esc_html__('Add New Template', 'romethemeform'),
-            'new_item'           => esc_html__('New Template', 'romethemeform'),
-            'edit_item'          => esc_html__('Edit Template', 'romethemeform'),
-            'view_item'          => esc_html__('View Template', 'romethemeform'),
-            'all_items'          => esc_html__('All Templates', 'romethemeform'),
-            'search_items'       => esc_html__('Search Templates', 'romethemeform'),
-            'parent_item_colon'  => esc_html__('Parent Templates:', 'romethemeform'),
-            'not_found'          => esc_html__('No Templates found.', 'romethemeform'),
+            'name' => esc_html__('Rometheme Form Templates', 'romethemeform'),
+            'singular_name' => esc_html__('Templates', 'romethemeform'),
+            'menu_name' => esc_html__('Form', 'romethemeform'),
+            'name_admin_bar' => esc_html__('Form', 'romethemeform'),
+            'add_new' => esc_html__('Add New', 'romethemeform'),
+            'add_new_item' => esc_html__('Add New Template', 'romethemeform'),
+            'new_item' => esc_html__('New Template', 'romethemeform'),
+            'edit_item' => esc_html__('Edit Template', 'romethemeform'),
+            'view_item' => esc_html__('View Template', 'romethemeform'),
+            'all_items' => esc_html__('All Templates', 'romethemeform'),
+            'search_items' => esc_html__('Search Templates', 'romethemeform'),
+            'parent_item_colon' => esc_html__('Parent Templates:', 'romethemeform'),
+            'not_found' => esc_html__('No Templates found.', 'romethemeform'),
             'not_found_in_trash' => esc_html__('No Templates found in Trash.', 'romethemeform'),
         );
 
         $args = array(
-            'labels'              => $labels,
-            'public'              => true,
-            'rewrite'             => false,
-            'show_ui'             => true,
-            'show_in_menu'        => false,
-            'show_in_rest'        => true,
-            'show_in_nav_menus'   => false,
+            'labels' => $labels,
+            'public' => true,
+            'rewrite' => false,
+            'show_ui' => true,
+            'show_in_menu' => false,
+            'show_in_rest' => false,
+            'show_in_nav_menus' => false,
             'exclude_from_search' => true,
-            'capability_type'     => 'page',
-            'hierarchical'        => false,
-            'map-meta-cap'       => true,
-            'supports'            => array('title', 'thumbnail', 'elementor', 'custom-fields'),
+            'capability_type' => 'page',
+            'hierarchical' => false,
+            'map-meta-cap' => true,
+            'supports' => array('title', 'thumbnail', 'elementor', 'custom-fields'),
         );
 
         $label_entries = array(
-            'name'               => esc_html__('Rometheme Form Entries', 'romethemeform'),
-            'singular_name'      => esc_html__('Entry', 'romethemeform'),
-            'menu_name'          => esc_html__('Entries', 'romethemeform'),
+            'name' => esc_html__('Rometheme Form Entries', 'romethemeform'),
+            'singular_name' => esc_html__('Entry', 'romethemeform'),
+            'menu_name' => esc_html__('Entries', 'romethemeform'),
         );
 
         $args_entries = array(
-            'labels'              => $label_entries,
-            'public'              => true,
-            'rewrite'             => false,
-            'show_ui'             => true,
-            'show_in_menu'        => false,
-            'show_in_nav_menus'   => false,
+            'labels' => $label_entries,
+            'public' => true,
+            'rewrite' => false,
+            'show_ui' => true,
+            'show_in_menu' => false,
+            'show_in_nav_menus' => false,
             'exclude_from_search' => true,
-            'capability_type'     => 'page',
-            'hierarchical'        => false,
-            'supports'            => array('title', 'thumbnail', 'elementor'),
+            'capability_type' => 'page',
+            'hierarchical' => false,
+            'supports' => array('title', 'thumbnail', 'elementor'),
         );
 
         register_post_type('romethemeform_form', $args);
@@ -220,35 +342,35 @@ class Form
     public function rtformupdate()
     {
         if (
-            ! isset($_POST['nonce']) ||
-            ! wp_verify_nonce($_POST['nonce'], 'rform_form_ajax_nonce')
+            !isset($_POST['nonce']) ||
+            !wp_verify_nonce($_POST['nonce'], 'rform_form_ajax_nonce')
         ) {
             wp_send_json_error(['message' => 'Invalid nonce.']);
         }
 
         $postId = absint($_POST['id']);
 
-        if (! current_user_can('edit_post', $postId)) {
+        if (!current_user_can('edit_post', $postId)) {
             wp_send_json_error(['message' => 'Access denied.']);
         }
 
         $data = [
-            'ID'         => $postId,
+            'ID' => $postId,
             'post_title' => sanitize_text_field($_POST['form-name']),
             'meta_input' => [
-                'rtform_form_entry_title'   => sanitize_text_field($_POST['entry-name']),
-                'rtform_form_restricted'    => sanitize_text_field($_POST['require-login']),
+                'rtform_form_entry_title' => sanitize_text_field($_POST['entry-name']),
+                'rtform_form_restricted' => sanitize_text_field($_POST['require-login']),
                 'rtform_form_success_message' => sanitize_text_field($_POST['success-message']),
             ]
         ];
 
         // Confirmation
-        if (! empty($_POST['confirmation'])) {
+        if (!empty($_POST['confirmation'])) {
             $data_confirm = [
                 'email_subject' => sanitize_text_field($_POST['email_subject']),
-                'email_from'    => sanitize_email($_POST['email_from']),
+                'email_from' => sanitize_email($_POST['email_from']),
                 'email_replyto' => sanitize_email($_POST['email_replyto']),
-                'thankyou_msg'  => wp_kses_post($_POST['tks_msg']),
+                'thankyou_msg' => wp_kses_post($_POST['tks_msg']),
             ];
 
             $data['meta_input']['rtform_email_confirmation'] = wp_json_encode($data_confirm);
@@ -257,12 +379,12 @@ class Form
         }
 
         // Notification
-        if (! empty($_POST['notification'])) {
+        if (!empty($_POST['notification'])) {
             $data_notif = [
-                'notif_subject'     => sanitize_text_field($_POST['notif_subject']),
-                'notif_email_to'    => sanitize_text_field($_POST['notif_email_to']),
-                'notif_email_from'  => sanitize_email($_POST['notif_email_from']),
-                'admin_note'        => wp_kses_post($_POST['adm_msg']),
+                'notif_subject' => sanitize_text_field($_POST['notif_subject']),
+                'notif_email_to' => sanitize_text_field($_POST['notif_email_to']),
+                'notif_email_from' => sanitize_email($_POST['notif_email_from']),
+                'admin_note' => wp_kses_post($_POST['adm_msg']),
             ];
 
             $data['meta_input']['rtform_email_notification'] = wp_json_encode($data_notif);
@@ -305,21 +427,29 @@ class Form
     public function rform_shortcode($atts)
     {
         $form_id = shortcode_atts(array(
-            'form_id' => ''
+            'form_id' => '',
+            'redirect_url' => ''
         ), $atts);
         $restricted = get_post_meta($form_id['form_id'], 'rtform_form_restricted', true);
         $success_msg = get_post_meta($form_id['form_id'], 'rtform_form_success_message', true);
+
+        $url = ($form_id['redirect_url'] !== '') ? sanitize_text_field($form_id['redirect_url']) : '';
+
         ob_start();
         if ('' == $form_id['form_id']) {
-?> <h6>Please Select Form.</h6>
-        <?php
+            ?>
+            <h6>Please Select Form.</h6>
+            <?php
         } else {
-        ?>
-            <form id="rform" data-form="<?php echo esc_attr($form_id['form_id']) ?>">
+            ?>
+            <form id="rform" data-form="<?php echo esc_attr($form_id['form_id']) ?>" <?php if ($url !== ''): ?>
+                    data-redirect="<?= esc_url($url) ?>" <?php endif; ?>>
                 <div class="require-login msg">
                     <div class="require-msg-body">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="35" height="35" fill="#FF0000" class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
-                            <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
+                        <svg xmlns="http://www.w3.org/2000/svg" width="35" height="35" fill="#FF0000"
+                            class="bi bi-exclamation-circle-fill" viewBox="0 0 16 16">
+                            <path
+                                d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM8 4a.905.905 0 0 0-.9.995l.35 3.507a.552.552 0 0 0 1.1 0l.35-3.507A.905.905 0 0 0 8 4zm.002 6a1 1 0 1 0 0 2 1 1 0 0 0 0-2z" />
                         </svg>
                         <div style="width: 100% ;">
                             <h5 class="required-title">Required Login</h5>
@@ -330,13 +460,14 @@ class Form
                         </div>
                     </div>
                 </div>
-                <div class="success-submit msg"
-                    <?php if (\Elementor\Plugin::$instance->editor->is_edit_mode()) {
-                        echo 'style="display:block"';
-                    } ?>>
+                <div class="success-submit msg" <?php if (\Elementor\Plugin::$instance->editor->is_edit_mode()) {
+                    echo 'style="display:block"';
+                } ?>>
                     <div class="success-body">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="35" height="35" class="bi bi-check-circle-fill success-icon" viewBox="0 0 16 16">
-                            <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z" />
+                        <svg xmlns="http://www.w3.org/2000/svg" width="35" height="35" class="bi bi-check-circle-fill success-icon"
+                            viewBox="0 0 16 16">
+                            <path
+                                d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z" />
                         </svg>
                         <div style="width: 100%;">
                             <h5 class="success-title">Success</h5>
@@ -354,13 +485,13 @@ class Form
             <?php
             if ($restricted == true) {
                 if (!is_user_logged_in()) {
-            ?>
+                    ?>
                     <script>
-                        jQuery(document).ready(function($) {
+                        jQuery(document).ready(function ($) {
                             $('#rform').addClass('rform-dsb');
                         });
                     </script>
-<?php
+                    <?php
                 }
             }
         }
@@ -373,6 +504,25 @@ class Form
         if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'rform_entries_nonce')) {
             wp_send_json_error('Invalid nonce.');
             wp_die();
+        }
+
+        if (isset($_POST['recaptchaToken'])) {
+            // $recaptcha_site_key_v3 = get_option('rform_recaptcha_site_key_v3', '');
+            $recaptcha_secret_key_v3 = get_option('rform_recaptcha_secret_key_v3', '');
+            $recaptcha_response = $_POST['recaptchaToken'];
+            $recaptcha_verify_url = 'https://www.google.com/recaptcha/api/siteverify';
+            $response = wp_remote_post($recaptcha_verify_url, [
+                'body' => [
+                    'secret' => $recaptcha_secret_key_v3,
+                    'response' => $recaptcha_response,
+                ],
+            ]);
+            $response_body = wp_remote_retrieve_body($response);
+            $result = json_decode($response_body, true);
+            if (!isset($result['success']) || $result['success'] !== true || $result['score'] < 0.5) {
+                wp_send_json_error('reCAPTCHA verification failed. Please try again.');
+                wp_die();
+            }
         }
 
         $form_id = sanitize_text_field($_POST['id']);
@@ -394,21 +544,47 @@ class Form
 
         if ($confirm) {
             $data_confirm = json_decode($confirm);
-            $subject = $data_confirm->email_subject;
-            $from = $data_confirm->email_from;
-            $thanks_msg = rawurldecode($data_confirm->thankyou_msg);
-            $reply_to = $data_confirm->email_replyto;
-            $to = sanitize_email($_POST['email']);
+
+            $subject = sanitize_text_field($data_confirm->email_subject ?? '');
+            $from = sanitize_email($data_confirm->email_from ?? '');
+            $reply_to = sanitize_email($data_confirm->email_replyto ?? '');
+            $thanks_msg = rawurldecode($data_confirm->thankyou_msg ?? '');
+
+            $to = sanitize_email(wp_unslash($_POST['email'] ?? ''));
+
+            if (!is_email($to)) {
+                wp_die('Invalid email address.');
+            }
+
+            if (!is_email($from)) {
+                wp_die('Invalid sender email address.');
+            }
+
+            if (!is_email($reply_to)) {
+                wp_die('Invalid reply-to email address.');
+            }
             $headers = array(
                 'MIME-Version: 1.0',
                 'Content-Type: text/html; charset=UTF-8',
                 'From: ' . $from,
                 'Reply-To: ' . $reply_to,
             );
+
+            $mail_error_confirm = null;
+
+            $on_mail_confirm_failed = function (\WP_Error $error) use (&$mail_error_confirm) {
+                $mail_error_confirm = $error->get_error_message();
+            };
+
+            add_action('wp_mail_failed', $on_mail_confirm_failed);
+
             $send = wp_mail($to, $subject, $thanks_msg, $headers);
+
+
+            remove_action('wp_mail_failed', $on_mail_confirm_failed);
             if (!$send) {
                 $error_message = error_get_last()['message'];
-                wp_send_json_error(['error' => $error_message]);
+                wp_send_json_error(['error' => $mail_error_confirm]);
             }
         }
 
@@ -457,6 +633,10 @@ class Form
             $data_form = '';
             $json = json_decode(stripslashes($data), true);
             foreach ($json as $key => $value) {
+                if (is_array($value)) {
+                    $value = implode(', ', $value);
+                }
+
                 $data_form .= '<div style="width:100% ">';
                 $data_form .= '<strong style="background-color: #a7d3fc; padding:0.5rem; display:block;">' . $key . '</strong>';
                 $data_form .= '<span style="white-space: normal; padding:0.5rem ; display:block;">' . $value . '</span>';
@@ -479,12 +659,24 @@ class Form
                 'From : ' . $notif_from
             );
 
+            $mail_error_notif = null;
+
+            $on_mail_notif_failed = function (\WP_Error $error) use (&$mail_error_notif) {
+                $mail_error_notif = $error->get_error_message();
+            };
+
+            add_action('wp_mail_failed', $on_mail_notif_failed);
+
             $send_mail = wp_mail($notif_email, $notif_subject, $msg, $mail_headers);
+
+            remove_action('wp_mail_failed', $on_mail_notif_failed);
             if (!$send_mail) {
                 $error_message = error_get_last()['message'];
-                wp_send_json_error(['error' => $error_message, 'data' => $notif_email]);
+                wp_send_json_error(['error' => $error_message, 'data' => $mail_error_notif]);
             }
         }
+
+        wp_send_json_success('Form submitted successfully.');
     }
 
     public static function export_entries()
@@ -501,7 +693,19 @@ class Form
 
         $form_id = sanitize_text_field($_GET['form_id']);
         $form_name = sanitize_text_field($_GET['form_name']);
-        $file = fopen($form_name . '-' . $form_id .  '.csv', 'w');
+        if (!preg_match('/^[0-9]+$/', $form_id)) {
+            wp_die('Invalid form ID.');
+        }
+
+        if (!preg_match('/^[a-zA-Z0-9_-]+$/', $form_name)) {
+            wp_die('Invalid form name.');
+        }
+
+        $filename = sprintf(
+            '%s-%s.csv',
+            $form_name,
+            $form_id
+        );
 
         $args = [
             'post_type' => 'romethemeform_entry',
@@ -538,7 +742,7 @@ class Form
             // fputcsv($file, ['']); // Add empty line between entries
         }
         fclose($file);
-        readfile($form_name . '-' . $form_id .  '.csv');
+        readfile($form_name . '-' . $form_id . '.csv');
         exit();
     }
 
@@ -558,5 +762,344 @@ class Form
         $data['notification'] = get_post_meta($form_id, 'rtform_email_notification', true);
 
         wp_send_json_success($data);
+    }
+
+    public function save_recaptcha_settings()
+    {
+        check_ajax_referer('rform_form_ajax_nonce', 'nonce');
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error('Access Denied');
+            wp_die();
+        }
+
+        $site_key = sanitize_text_field($_POST['site_key']);
+        $secret_key = sanitize_text_field($_POST['secret_key']);
+        $version = sanitize_text_field($_POST['version']);
+
+        update_option('rform_recaptcha_site_key_' . $version, $site_key);
+        update_option('rform_recaptcha_secret_key_' . $version, $secret_key);
+        update_option('rform_recaptcha_version', $version);
+
+        wp_send_json_success('reCAPTCHA settings saved successfully.');
+    }
+
+    public function get_recaptcha_settings_version()
+    {
+        check_ajax_referer('rform_form_ajax_nonce', 'nonce');
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error('Access Denied');
+            wp_die();
+        }
+
+        $version = sanitize_text_field($_POST['version']);
+        $site_key = get_option('rform_recaptcha_site_key_' . $version, '');
+        $secret_key = get_option('rform_recaptcha_secret_key_' . $version, '');
+        wp_send_json_success([
+            'site_key' => $site_key,
+        ]);
+    }
+
+    public function compare_metadata_widget()
+    {
+        $inKit = \RTMKit\Modules\Widgets\WidgetStorage::instance()->get_widget_data('form');
+        $inForm = $this->listWidgetForm();
+        if ($inKit !== $inForm) {
+            $metadataFormFile = \RomeThemeForm::plugin_dir() . '/assets/js/form_widgets.json';
+            $metadataKitFile = trailingslashit(RTM_KIT_DIR) . 'metadata/form_widgets.json';
+            $result = copy($metadataFormFile, $metadataKitFile);
+        }
+    }
+
+    public function listWidgetForm()
+    {
+        $widgetsFileJson = file_get_contents(\RomeThemeForm::plugin_dir() . '/assets/js/form_widgets.json');
+
+        $widgets = json_decode($widgetsFileJson, true);
+
+        uasort($widgets, function ($a, $b) {
+            if ($a['category'] === $b['category']) {
+                return strcasecmp($a['name'], $b['name']);
+            }
+            return strcasecmp($a['category'], $b['category']);
+        });
+
+        return $widgets;
+    }
+
+    /**
+     * Handle RTMForm AJAX file uploads.
+     *
+     * Validates the request, verifies uploaded files, and stores them
+     * in the WordPress Media Library.
+     *
+     * @return void
+     */
+    function rform_ajax_upload_file_handler()
+    {
+        // --------------------------------------------------
+        // 1. Validate request method.
+        // --------------------------------------------------
+
+        if (
+            !isset($_SERVER['REQUEST_METHOD']) ||
+            strtoupper($_SERVER['REQUEST_METHOD']) !== 'POST'
+        ) {
+            wp_send_json_error(
+                'Invalid request method.',
+                405
+            );
+        }
+
+        // --------------------------------------------------
+        // 2. Verify nonce.
+        // --------------------------------------------------
+
+        $nonce = isset($_POST['nonce'])
+            ? sanitize_text_field(wp_unslash($_POST['nonce']))
+            : '';
+
+        /*
+         * IMPORTANT:
+         * Replace 'romethemeform_nonce' with the exact nonce action
+         * used when romethemeform_ajax_url.nonce is generated.
+         *
+         * Example:
+         * wp_create_nonce('romethemeform_nonce')
+         */
+        if (
+            empty($nonce) ||
+            !wp_verify_nonce($nonce, 'rform_entries_nonce')
+        ) {
+            wp_send_json_error(
+                'Security verification failed. Please reload the page.',
+                403
+            );
+        }
+
+        // --------------------------------------------------
+        // 3. Validate form ID.
+        // --------------------------------------------------
+
+        $form_id = isset($_POST['id'])
+            ? absint($_POST['id'])
+            : 0;
+
+        if (!$form_id) {
+            wp_send_json_error(
+                'Invalid form ID.',
+                400
+            );
+        }
+
+        // --------------------------------------------------
+        // 4. Validate uploaded files.
+        // --------------------------------------------------
+
+        if (
+            empty($_FILES['files']) ||
+            !isset($_FILES['files']['name']) ||
+            !is_array($_FILES['files']['name'])
+        ) {
+            wp_send_json_error(
+                'No files were received.',
+                400
+            );
+        }
+
+        $files = $_FILES['files'];
+
+        $field_names = isset($_POST['field_names'])
+            ? array_map(
+                'sanitize_key',
+                (array) wp_unslash($_POST['field_names'])
+            )
+            : [];
+
+        /*
+         * Configure these limits according to your plugin settings.
+         * The server's upload_max_filesize and post_max_size also apply.
+         */
+        // $max_files = 10;
+        // $max_file_size = 10 * MB_IN_BYTES; // 10 MB per file.
+
+        /*
+         * Allow only the file types listed here.
+         * Add or remove extensions to match RTMForm's settings.
+         */
+        $allowed_mimes = [
+            // Images
+            'jpg|jpeg|jpe' => 'image/jpeg',
+            'png' => 'image/png',
+            'gif' => 'image/gif',
+            'webp' => 'image/webp',
+
+            // Documents
+            'pdf' => 'application/pdf',
+            'txt' => 'text/plain',
+            'csv' => 'text/csv',
+            'doc' => 'application/msword',
+            'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'xls' => 'application/vnd.ms-excel',
+            'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+
+            // Archives
+            'zip' => 'application/zip',
+            'rar' => 'application/vnd.rar',
+        ];
+
+        $file_count = count($files['name']);
+
+        // if ($file_count < 1 || $file_count > $max_files) {
+        //     wp_send_json_error(
+        //         sprintf(
+        //             'You can upload between 1 and %d files per request.',
+        //             $max_files
+        //         ),
+        //         400
+        //     );
+        // }
+
+        // --------------------------------------------------
+        // 5. Load WordPress media functions.
+        // --------------------------------------------------
+
+        if (!function_exists('media_handle_upload')) {
+            require_once ABSPATH . 'wp-admin/includes/file.php';
+            require_once ABSPATH . 'wp-admin/includes/media.php';
+            require_once ABSPATH . 'wp-admin/includes/image.php';
+        }
+
+        $uploaded_files = [];
+
+        // --------------------------------------------------
+        // 6. Process each file.
+        // --------------------------------------------------
+
+        for ($i = 0; $i < $file_count; $i++) {
+            $original_name = isset($files['name'][$i])
+                ? sanitize_file_name($files['name'][$i])
+                : '';
+
+            $tmp_name = $files['tmp_name'][$i] ?? '';
+            $error_code = isset($files['error'][$i])
+                ? (int) $files['error'][$i]
+                : UPLOAD_ERR_NO_FILE;
+
+            $file_size = isset($files['size'][$i])
+                ? (int) $files['size'][$i]
+                : 0;
+
+            // Reject empty or invalid uploads.
+            if (
+                $error_code !== UPLOAD_ERR_OK ||
+                empty($tmp_name) ||
+                !is_uploaded_file($tmp_name)
+            ) {
+                wp_send_json_error(
+                    sprintf(
+                        'Upload failed for file: %s',
+                        $original_name ?: 'unknown'
+                    ),
+                    400
+                );
+            }
+
+            // Validate file size.
+            if ($file_size <= 0) {
+                wp_send_json_error(
+                    sprintf(
+                        'File "%s" exceeds is empty.',
+                        $original_name
+                    ),
+                    400
+                );
+            }
+
+            // Validate the actual file type, not only its extension.
+            $file_check = wp_check_filetype_and_ext(
+                $tmp_name,
+                $original_name,
+                $allowed_mimes
+            );
+
+            if (
+                empty($file_check['type']) ||
+                empty($file_check['ext'])
+            ) {
+                wp_send_json_error(
+                    sprintf(
+                        'File type is not allowed: %s',
+                        $original_name
+                    ),
+                    400
+                );
+            }
+
+            // Prepare one file for WordPress media_handle_upload().
+            $_FILES['rform_upload_item'] = [
+                'name' => $original_name,
+                'type' => $files['type'][$i] ?? '',
+                'tmp_name' => $tmp_name,
+                'error' => $error_code,
+                'size' => $file_size,
+            ];
+
+            // Upload to the WordPress Media Library.
+            $attachment_id = media_handle_upload(
+                'rform_upload_item',
+                0,
+                [],
+                [
+                    'test_form' => false,
+                    'mimes' => $allowed_mimes,
+                ]
+            );
+
+            unset($_FILES['rform_upload_item']);
+
+            if (is_wp_error($attachment_id)) {
+                wp_send_json_error(
+                    sprintf(
+                        'Could not upload "%s": %s',
+                        $original_name,
+                        $attachment_id->get_error_message()
+                    ),
+                    500
+                );
+            }
+
+            $attachment_id = absint($attachment_id);
+
+            $attachment_path = get_attached_file($attachment_id);
+            $attachment_url = wp_get_attachment_url($attachment_id);
+
+            // Associate the uploaded file with its original field.
+            $field_name = isset($field_names[$i])
+                ? $field_names[$i]
+                : 'file';
+
+            $uploaded_files[] = [
+                'attachment_id' => $attachment_id,
+                'field_name' => $field_name,
+                'file_name' => get_the_title($attachment_id),
+                'url' => $attachment_url,
+                'mime_type' => get_post_mime_type($attachment_id),
+                'file_size' => $attachment_path && file_exists($attachment_path)
+                    ? filesize($attachment_path)
+                    : $file_size,
+            ];
+        }
+
+        // --------------------------------------------------
+        // 7. Return response expected by the frontend.
+        // --------------------------------------------------
+
+        wp_send_json_success([
+            'form_id' => $form_id,
+            'files' => $uploaded_files,
+            'count' => count($uploaded_files),
+        ]);
     }
 }
