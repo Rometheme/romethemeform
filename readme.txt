@@ -3,8 +3,8 @@ Contributors: dickoandrean
 Tags: form ,elementor form, custom form , contact form builder
 Requires at least: 6.8
 Tested up to: 7.1.0
-Requires PHP: 8.2
-Stable tag: 1.2.8
+Requires PHP: 8.3
+Stable tag: 1.2.9
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -144,6 +144,8 @@ Login your WordPress dashboard,  From the left menu click the RTMForm icon.
 You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team help validate, triage and handle any security vulnerabilities. [Report a security vulnerability.]( https://patchstack.com/database/vdp/9e5fbea0-7d92-4f54-9248-81fe7b68a10b )
 
 == Changelog ==
+Version 1.2.9 - December 2 , 2026
+* compatibility with RTMKit V.3
 
 Version 1.2.8 - October 15, 2026
 * Security Update

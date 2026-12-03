@@ -35,7 +35,7 @@ jQuery(window).on("elementor:init", () => {
                     val["name"] +
                     "</div></div>",
                 );
-                ele.append(lockIcon);
+                // ele.append(lockIcon);
                 ele.append(icon);
                 ele.append(title);
                 elWrapper.append(ele);

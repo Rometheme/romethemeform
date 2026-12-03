@@ -3,7 +3,7 @@
 /**
  * Plugin Name:       RTMForm Builder
  * Description:       The Advanced Form Builder for Elementor 
- * Version:           1.2.8
+ * Version:           1.2.9
  * Author:            Rometheme
  * Author URI: 	  	  https://rometheme.net/
  * License : 		  GPLv3
@@ -73,7 +73,7 @@ class RomeThemeForm
      */
     static function min_el_version()
     {
-        return '3.0.0';
+        return '4.0.0';
     }
 
     /**
@@ -85,7 +85,7 @@ class RomeThemeForm
 
     static function rform_version()
     {
-        return '1.2.8';
+        return '1.2.9';
     }
 
 
