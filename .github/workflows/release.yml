@@ -1,0 +1,29 @@
+name: Build RTMForm Plugin ZIP
+on:
+  push:
+    tags:
+      - 'v*'
+permissions:
+  contents: write
+  
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Create ZIP
+        run: |
+          mkdir -p ../build/romethemeform
+          cp -r . ../build/romethemeform/
+          cd ../build/romethemeform
+          rm -rf .git .github .gitignore .gitattributes .babelrc
+          rm -f composer.json composer.lock package.json package-lock.json yarn.lock
+          rm -f babel.config.js babel.config.json
+          rm -rf node_modules src
+          cd ..
+          zip -r romethemeform.zip romethemeform/
+          mv romethemeform.zip $GITHUB_WORKSPACE/
+      - name: Upload Release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: romethemeform.zip
