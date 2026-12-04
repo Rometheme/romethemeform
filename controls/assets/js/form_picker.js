@@ -76,7 +76,7 @@ window.addEventListener("elementor/init", () => {
        * ============================================================
        */
 
-      this.$el.on("click", ".rform-close-btn", (e) => {
+      this.$el.on("click", ".rform-close-btn , .cancel-btn", (e) => {
         e.preventDefault();
 
         this.$el.find(".rform-editform-modal").hide();
@@ -338,9 +338,9 @@ window.addEventListener("elementor/init", () => {
         var checked = jQuery(e.currentTarget).prop("checked");
 
         if (checked) {
-          this.$el.find("#confirmation_form").show();
+          this.$el.find("#confirmation_form").addClass("active");
         } else {
-          this.$el.find("#confirmation_form").hide();
+          this.$el.find("#confirmation_form").removeClass("active");
         }
       });
 
@@ -354,9 +354,9 @@ window.addEventListener("elementor/init", () => {
         var checked = jQuery(e.currentTarget).prop("checked");
 
         if (checked) {
-          this.$el.find("#notification_form").show();
+          this.$el.find("#notification_form").addClass("active");
         } else {
-          this.$el.find("#notification_form").hide();
+          this.$el.find("#notification_form").removeClass("active");
         }
       });
     },

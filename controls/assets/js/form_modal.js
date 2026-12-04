@@ -60,17 +60,17 @@ jQuery(document).ready(($) => {
     $(document).on('click', '#switch_confirmation', function () {
         var checked = jQuery('#switch_confirmation').prop('checked');
         if (checked) {
-            jQuery('#confirmation_form').show();
+            jQuery('#confirmation_form').addClass('active');
         } else {
-            jQuery('#confirmation_form').hide();
+            jQuery('#confirmation_form').removeClass('active');
         }
     });
     $(document).on('click', '#switch_notification', function () {
         var checked = jQuery('#switch_notification').prop('checked');
         if (checked) {
-            jQuery('#notification_form').show();
+            jQuery('#notification_form').addClass('active');
         } else {
-            jQuery('#notification_form').hide();
+            jQuery('#notification_form').removeClass('active');
         }
     });
 });
