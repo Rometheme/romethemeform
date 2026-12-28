@@ -45,9 +45,8 @@ jQuery(document).ready(($) => {
           toogle_update_notif();
         }
       })
-      .catch((error) => {
-        console.error(error);
-        // Lakukan penanganan kesalahan sesuai kebutuhan Anda di sini
+      .catch(() => {
+        // Ignore fetch error on modal preload.
       });
 
     modal.find("#form-name").val(post_name);
@@ -69,6 +68,9 @@ jQuery(document).ready(($) => {
   });
 
   $("#rform-save-editor-btn").click((event) => {
+    const $btn = $(event.currentTarget);
+    $btn.addClass("loading").prop("disabled", true);
+    $btn.find(".btn-text").text("Saving...");
     var modal = $(event.currentTarget).closest("#rform-editor-modal");
     var iframe = window.parent.document.querySelector("#rform-elementor-editor");
     var elementorEditor = iframe.contentWindow.elementor;
@@ -79,19 +81,21 @@ jQuery(document).ready(($) => {
       },
       onError: function () {
         alert("Error saving Form");
+        $btn.removeClass("loading").prop("disabled", false);
+        $btn.find(".btn-text").text("SAVE & CLOSE");
       },
     });
   });
 
   $("#rform-save-button").click((event) => {
-    $(event.currentTarget).html("Saving...");
-    $(event.currentTarget).prop("disabled", true);
+    const $btn = $(event.currentTarget);
+    $btn.addClass("loading").prop("disabled", true);
+    $btn.find(".btn-text").text("Saving...");
     $("#rtform-add-form").find("#close-btn").prop("disabled", true);
     $("#rtform-add-form").find(".btn-close").prop("disabled", true);
     var form_data = $("#rtform-add-form").serialize();
     var nonce = romethemeform_ajax_url.nonce;
     var data = form_data + "&nonce=" + nonce;
-    // console.log(romethemeform_ajax_url.rest_url);
     $.ajax({
       type: "post",
       url: romethemeform_ajax_url.ajax_url,
@@ -103,36 +107,32 @@ jQuery(document).ready(($) => {
         iframe.src = response.data.url;
         modal.style.display = "block";
       },
-      error: function (jqXHR, textStatus, errorThrown) {
-        console.error(
-          "The following error occured: " + textStatus,
-          errorThrown,
-        );
+      error: function () {
+        $btn.removeClass("loading").prop("disabled", false);
+        $btn.find(".btn-text").text("Save & Edit");
       },
     });
   });
 
   $("#rform-update-button").click((event) => {
-    $(event.currentTarget).html("Saving...");
-    $(event.currentTarget).prop("disabled", true);
+    const $btn = $(event.currentTarget);
+    $btn.addClass("loading").prop("disabled", true);
+    $btn.find(".btn-text").text("Saving...");
     $("#rtform-update-form").find("#close-btn").prop("disabled", true);
     $("#rtform-update-form").find(".btn-close").prop("disabled", true);
     form_data = $("#rtform-update-form").serialize();
     var nonce = romethemeform_ajax_url.nonce;
     var data = form_data + "&nonce=" + nonce;
-    // console.log(form_data);
     $.ajax({
       type: "post",
       url: romethemeform_ajax_url.ajax_url,
       data: data,
-      success: (data) => {
+      success: () => {
         location.href = romethemeform_url.form_url;
       },
-      error: function (jqXHR, textStatus, errorThrown) {
-        console.error(
-          "The following error occured: " + textStatus,
-          errorThrown,
-        );
+      error: function () {
+        $btn.removeClass("loading").prop("disabled", false);
+        $btn.find(".btn-text").text("Save changes");
       },
     });
   });
@@ -185,9 +185,11 @@ function toogle_update_notif() {
 }
 
 function export_entries(form_id, form_name) {
-  jQuery(document).ready(($) => {
+  jQuery(document).ready(() => {
     var nonce = romethemeform_ajax_url.nonce;
-    window.location.href = `${romethemeform_ajax_url.ajax_url}?action=export_entries&form_id=${form_id}&form_name=${form_name}&nonce=${nonce}`;
+    var encodedId = encodeURIComponent(String(form_id).trim());
+    var encodedName = encodeURIComponent(String(form_name).trim());
+    window.location.href = `${romethemeform_ajax_url.ajax_url}?action=rform_export_entries&form_id=${encodedId}&form_name=${encodedName}&nonce=${encodeURIComponent(nonce)}`;
   });
 }
 
@@ -239,12 +241,12 @@ function formSettings() {
       ).value;
       const version = captchaContainer.querySelector("#captcha-version").value;
 
-      thisBtn.querySelector("span").innerHTML = "Saving...";
+      thisBtn.querySelector(".btn-text").innerHTML = "Saving";
       thisBtn.disabled = true;
       thisBtn.classList.add("loading");
 
       const data = {
-        action: "save_recaptcha_settings",
+        action: "rform_save_recaptcha_settings",
         site_key: siteKey,
         secret_key: secretKey,
         version: version,
@@ -270,7 +272,7 @@ function formSettings() {
                 theme: "dark",
               },
             );
-            thisBtn.querySelector("span").innerHTML = "Save Changes";
+            thisBtn.querySelector(".btn-text").innerHTML = "Save Changes";
             thisBtn.disabled = false;
             thisBtn.classList.remove("loading");
           } else {
@@ -280,13 +282,12 @@ function formSettings() {
               className: "rtmkit-toast",
               theme: "dark",
             });
-            thisBtn.querySelector("span").innerHTML = "Save Changes";
+            thisBtn.querySelector(".btn-text").innerHTML = "Save Changes";
             thisBtn.disabled = false;
             thisBtn.classList.remove("loading");
           }
         })
-        .catch((error) => {
-          console.error("Error:", error);
+        .catch(() => {
           window.reactToast.error("Failed to save Recaptcha settings.", {
             position: "bottom-right",
             autoClose: 5000,

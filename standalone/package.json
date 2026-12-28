@@ -1,0 +1,22 @@
+{
+  "name": "romethemeform-standalone",
+  "version": "1.0.0",
+  "description": "RTMForm Standalone Dashboard",
+  "scripts": {
+    "build": "webpack --mode production",
+    "start": "webpack --mode development --watch",
+    "dev": "webpack --mode development --watch"
+  },
+  "devDependencies": {
+    "css-loader": "^6.10.0",
+    "esbuild-loader": "^4.5.0",
+    "style-loader": "^3.3.3",
+    "webpack": "^5.93.0",
+    "webpack-cli": "^5.1.4"
+  },
+  "dependencies": {
+    "@wordpress/api-fetch": "^8.4.1",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  }
+}

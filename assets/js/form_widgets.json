@@ -251,5 +251,49 @@
     "docsURL": "https://support.rometheme.net/docs/romethemeform-for-elementor/widget-guidelines/how-to-create-a-form-using-romethemeform/",
     "previewURL": "https://rometheme.net/plugins/rtmform/",
     "videoURL": "https://www.youtube.com/playlist?list=PLiDcdRZHQZ651l9VnhbNG0lSvK-Nsah7L"
+  },
+  "range_slider": {
+    "name": "Range Slider",
+    "icon": "rtmicon rtmicon-sliders",
+    "class_name": "RangeSlider",
+    "category": "form",
+    "status": true,
+    "type": "pro",
+    "docsURL": "https://support.rometheme.net/docs/romethemeform-for-elementor/widget-guidelines/how-to-create-a-form-using-romethemeform/",
+    "previewURL": "https://rometheme.net/plugins/rtmform/",
+    "videoURL": "https://www.youtube.com/playlist?list=PLiDcdRZHQZ651l9VnhbNG0lSvK-Nsah7L"
+  },
+  "signature": {
+    "name": "Signature",
+    "icon": "rtmicon rtmicon-pen",
+    "class_name": "Signature",
+    "category": "form",
+    "status": true,
+    "type": "pro",
+    "docsURL": "https://support.rometheme.net/docs/romethemeform-for-elementor/widget-guidelines/how-to-create-a-form-using-romethemeform/",
+    "previewURL": "https://rometheme.net/plugins/rtmform/",
+    "videoURL": "https://www.youtube.com/playlist?list=PLiDcdRZHQZ651l9VnhbNG0lSvK-Nsah7L"
+  },
+  "color_picker": {
+    "name": "Color Picker",
+    "icon": "rtmicon rtmicon-color-picker",
+    "class_name": "ColorPicker",
+    "category": "form",
+    "status": true,
+    "type": "pro",
+    "docsURL": "https://support.rometheme.net/docs/romethemeform-for-elementor/widget-guidelines/how-to-create-a-form-using-romethemeform/",
+    "previewURL": "https://rometheme.net/plugins/rtmform/",
+    "videoURL": "https://www.youtube.com/playlist?list=PLiDcdRZHQZ651l9VnhbNG0lSvK-Nsah7L"
+  },
+  "switch": {
+    "name": "Switch",
+    "icon": "rtmicon rtmicon-toggle-on",
+    "class_name": "SwitchField",
+    "category": "form",
+    "status": true,
+    "type": "pro",
+    "docsURL": "https://support.rometheme.net/docs/romethemeform-for-elementor/widget-guidelines/how-to-create-a-form-using-romethemeform/",
+    "previewURL": "https://rometheme.net/plugins/rtmform/",
+    "videoURL": "https://www.youtube.com/playlist?list=PLiDcdRZHQZ651l9VnhbNG0lSvK-Nsah7L"
   }
 }

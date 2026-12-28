@@ -41,8 +41,6 @@ window.addEventListener("elementor/init", () => {
       this.form_radio_select.on("click", (e) => {
         var selectedContent = e.currentTarget.dataset.content;
 
-        console.log(selectedContent);
-
         this.$el.find(".rform-tab-content").not(selectedContent).hide();
 
         this.$el.find(selectedContent).show();
@@ -95,8 +93,8 @@ window.addEventListener("elementor/init", () => {
 
         var $this = jQuery(e.currentTarget);
 
-        $this.html("SAVING...");
-        $this.attr("disabled", true);
+        $this.addClass("loading").attr("disabled", true);
+        $this.find(".btn-text").text("Saving...");
 
         var uid = $this.data("control-uid");
 
@@ -105,10 +103,8 @@ window.addEventListener("elementor/init", () => {
         var iframe = window.parent.document.getElementById("ifr-" + uid);
 
         if (!iframe) {
-          console.error("RForm: Elementor iframe not found.", "ifr-" + uid);
-
-          $this.html("SAVE & CLOSE");
-          $this.removeAttr("disabled");
+          $this.removeClass("loading").removeAttr("disabled");
+          $this.find(".btn-text").text("SAVE & CLOSE");
 
           return;
         }
@@ -116,10 +112,8 @@ window.addEventListener("elementor/init", () => {
         var iframeWindow = iframe.contentWindow;
 
         if (!iframeWindow || !iframeWindow.elementor) {
-          console.error("RForm: Elementor instance not found inside iframe.");
-
-          $this.html("SAVE & CLOSE");
-          $this.removeAttr("disabled");
+          $this.removeClass("loading").removeAttr("disabled");
+          $this.find(".btn-text").text("SAVE & CLOSE");
 
           return;
         }
@@ -156,17 +150,15 @@ window.addEventListener("elementor/init", () => {
              */
             iframe.src = "";
 
-            $this.html("SAVE & CLOSE");
-
-            $this.removeAttr("disabled");
+            $this.removeClass("loading").removeAttr("disabled");
+            $this.find(".btn-text").text("SAVE & CLOSE");
           },
 
           onError: function () {
             alert("Error saving Form");
 
-            $this.html("SAVE & CLOSE");
-
-            $this.removeAttr("disabled");
+            $this.removeClass("loading").removeAttr("disabled");
+            $this.find(".btn-text").text("SAVE & CLOSE");
           },
         });
       });
@@ -178,11 +170,17 @@ window.addEventListener("elementor/init", () => {
        */
 
       this.select_save_btn.on("click", () => {
+        this.select_save_btn.addClass("loading").prop("disabled", true);
+        this.select_save_btn.find(".btn-text").text("Saving...");
+
         this.val = this.form_select.val();
 
         this.saveValue();
 
         this.$el.find(".rform-editform-modal").hide();
+
+        this.select_save_btn.removeClass("loading").prop("disabled", false);
+        this.select_save_btn.find(".btn-text").text("Save & Close");
       });
 
       /*
@@ -223,8 +221,8 @@ window.addEventListener("elementor/init", () => {
           .find("#rform-newform")
           .serialize();
 
-        $button.html("Saving...");
-        $button.prop("disabled", true);
+        $button.addClass("loading").prop("disabled", true);
+        $button.find(".btn-text").text("Saving...");
 
         var nonce = adminData.nonce;
 
@@ -266,9 +264,8 @@ window.addEventListener("elementor/init", () => {
             /*
              * Reset button
              */
-            $button.html("Save & Edit");
-
-            $button.removeProp("disabled");
+            $button.removeClass("loading").removeProp("disabled");
+            $button.find(".btn-text").text("Save & Edit");
 
             /*
              * Add newly created form to select
@@ -295,9 +292,8 @@ window.addEventListener("elementor/init", () => {
           },
 
           error: () => {
-            $button.html("Save & Edit");
-
-            $button.removeProp("disabled");
+            $button.removeClass("loading").removeProp("disabled");
+            $button.find(".btn-text").text("Save & Edit");
 
             alert("Error creating form.");
           },

@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
  * @since 1.0.0
  */
 class Autoloader {
-	
+
 	/**
 	 * Run autoloader.
 	 * Register a function as `__autoload()` implementation.
@@ -19,9 +19,9 @@ class Autoloader {
 	 * @access public
 	 */
 	public static function run() {
-		spl_autoload_register( [ self::class , 'autoload'] );
+		spl_autoload_register( array( self::class, 'autoload' ) );
 	}
-	
+
 	/**
 	 * Autoload.
 	 * For a given class, check if it exist and load it.
@@ -37,7 +37,7 @@ class Autoloader {
 		if ( 0 !== strpos( $class_name, __NAMESPACE__ ) ) {
 			return;
 		}
-		
+
 		$file_name = strtolower(
 			preg_replace(
 				array( '/\b' . __NAMESPACE__ . '\\\/', '/([a-z])([A-Z])/', '/_/', '/\\\/' ),
@@ -48,7 +48,7 @@ class Autoloader {
 
 		// Compile our path from the corosponding location.
 		$file = \RomethemeForm::plugin_dir() . $file_name . '.php';
-		
+
 		// If a file is found.
 		if ( file_exists( $file ) ) {
 			// Then load it up!

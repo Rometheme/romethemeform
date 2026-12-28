@@ -1,7 +1,6 @@
 jQuery(window).on("elementor:init", () => {
   const e = window.elementor;
   e.on("preview:loaded", function () {
-    console.log(rtmformpro);
     if (rtmformpro.is_pro === "false") {
       e.hooks.addFilter("panel/elements/regionViews", function (panel) {
         const intval = setInterval(function () {
@@ -11,9 +10,15 @@ jQuery(window).on("elementor:init", () => {
           if (el.length) {
             var panelItems = el.find(".elementor-panel-category-items");
             const panelBtn = el.find(".elementor-panel-category-title");
+            const upgradeCategoryUrl =
+              (rtmformpro.upgrade_url && rtmformpro.upgrade_url.category) ||
+              "https://store.rometheme.net/pricing";
+            const upgradeDialogUrl =
+              (rtmformpro.upgrade_url && rtmformpro.upgrade_url.dialog) ||
+              "https://store.rometheme.net/pricing";
             const proBadge =
               jQuery(`<span class="elementor-panel-heading-promotion">
-				<a href="${rtmformpro.upgrade_url.category}" target="_blank" style="color: #00cea6;">
+				<a href="${upgradeCategoryUrl}" target="_blank" style="color: #00cea6;">
 					<i class="eicon-upgrade-crown"></i>Upgrade</a>
 			</span>`);
             panelBtn.append(proBadge);
@@ -43,12 +48,13 @@ jQuery(window).on("elementor:init", () => {
                   e.promotion.showDialog({
                     // translators: %s: Widget Title.
                     title: wp.i18n.sprintf(
-                      wp.i18n.__("%s Widget", "rometheme-for-elementor"),
+                      wp.i18n.__("%s Widget", "romethemeform"),
                       val["name"],
                     ),
                     content: wp.i18n.sprintf(
                       wp.i18n.__(
                         "%s simplifies the web design process with professional tools, enabling a smoother, faster, and more intuitive website creation experience.",
+                        "romethemeform",
                       ),
                       val["name"],
                     ),
@@ -57,7 +63,7 @@ jQuery(window).on("elementor:init", () => {
                     },
                     targetElement: elWrapper,
                     actionButton: {
-                      url: rtmformpro.upgrade_url.dialog,
+                      url: upgradeDialogUrl,
                       text: "Upgrade Now",
                       classes: ["elementor-button", "go-pro"],
                     },

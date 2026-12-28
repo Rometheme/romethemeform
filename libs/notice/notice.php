@@ -28,7 +28,7 @@ if ( ! class_exists( '\Oxaim\Libs\Notice' ) ) :
 		 */
 		protected $text_domain;
 
-	
+
 		/**
 		 * Unique ID
 		 *
@@ -36,7 +36,7 @@ if ( ! class_exists( '\Oxaim\Libs\Notice' ) ) :
 		 */
 		protected $unique_id;
 
-	
+
 		/**
 		 * Notice div container's class
 		 *
@@ -44,7 +44,7 @@ if ( ! class_exists( '\Oxaim\Libs\Notice' ) ) :
 		 */
 		protected $class;
 
-	
+
 		/**
 		 * Single button's data
 		 *
@@ -52,7 +52,7 @@ if ( ! class_exists( '\Oxaim\Libs\Notice' ) ) :
 		 */
 		protected $button;
 
-	
+
 		/**
 		 * Size class
 		 *
@@ -60,7 +60,7 @@ if ( ! class_exists( '\Oxaim\Libs\Notice' ) ) :
 		 */
 		protected $size;
 
-	
+
 		/**
 		 * List of all buttons with it's config data
 		 *
@@ -75,7 +75,7 @@ if ( ! class_exists( '\Oxaim\Libs\Notice' ) ) :
 		 */
 		protected $title;
 
-	
+
 		/**
 		 * Notice message
 		 *
@@ -114,7 +114,7 @@ if ( ! class_exists( '\Oxaim\Libs\Notice' ) ) :
 		protected $expired_time;
 
 
-	
+
 		/**
 		 * html markup for notice
 		 *
@@ -122,8 +122,8 @@ if ( ! class_exists( '\Oxaim\Libs\Notice' ) ) :
 		 */
 		protected $html;
 
-	
-	
+
+
 		/**
 		 * get_version
 		 *
@@ -143,7 +143,7 @@ if ( ! class_exists( '\Oxaim\Libs\Notice' ) ) :
 		}
 
 		// config
-	
+
 		/**
 		 * Configures all setter variables
 		 *
@@ -164,9 +164,9 @@ if ( ! class_exists( '\Oxaim\Libs\Notice' ) ) :
 			$this->html = '';
 
 			$this->title = '';
-		
+
 			$this->message = '';
-		
+
 			$this->class = '';
 
 			$this->gutter = true;
@@ -191,7 +191,7 @@ if ( ! class_exists( '\Oxaim\Libs\Notice' ) ) :
 		}
 
 		// setters begin
-	
+
 		/**
 		 * Adds classes to the container
 		 *
@@ -203,7 +203,7 @@ if ( ! class_exists( '\Oxaim\Libs\Notice' ) ) :
 
 			return $this;
 		}
-	
+
 		public function set_type( $type = '' ) {
 			$this->class .= ' notice-' . $type;
 
@@ -275,7 +275,7 @@ if ( ! class_exists( '\Oxaim\Libs\Notice' ) ) :
 		public function call() {
 			add_action( 'admin_notices', array( $this, 'get_notice' ) );
 		}
-	
+
 		public function get_notice() {
 			// dismissible conditions
 			if ( 'user' === $this->dismissible ) {
@@ -301,7 +301,7 @@ if ( ! class_exists( '\Oxaim\Libs\Notice' ) ) :
 		public function set_dismiss( $scope = 'global', $time = ( 3600 * 24 * 7 ) ) {
 			$this->dismissible  = $scope;
 			$this->expired_time = $time;
-		
+
 			return $this;
 		}
 
@@ -322,16 +322,16 @@ if ( ! class_exists( '\Oxaim\Libs\Notice' ) ) :
 			<div class="notice-right-container <?php echo ( empty( $this->logo ) ? 'notice-container-full-width' : '' ); ?>">
 
 				<?php if ( empty( $this->html ) ) : ?>
-					<?php echo ( empty( $this->title ) ? '' : sprintf( '<div class="notice-main-title notice-vert-space">%s</div>', esc_html($this->title) ) ); ?>
+					<?php echo ( empty( $this->title ) ? '' : sprintf( '<div class="notice-main-title notice-vert-space">%s</div>', esc_html( $this->title ) ) ); ?>
 
 					<div class="notice-message notice-vert-space" style="margin-bottom: 0.8rem ;">
-					<?php echo $this->message ?>
+					<?php echo wp_kses_post( $this->message ); ?>
 					</div>
 
 					<?php if ( ! empty( $this->buttons ) ) : ?>
 						<div class="button-container notice-vert-space">
 							<?php foreach ( $this->buttons as $button ) : ?>
-								<a id="<?php echo ( ! isset( $button['id'] ) ? '' : esc_attr($button['id']) ); ?>" href="<?php echo esc_url( $button['url'] ); ?>" class="rkit-notice-button <?php echo esc_attr( $button['class'] ); ?>">
+								<a id="<?php echo ( ! isset( $button['id'] ) ? '' : esc_attr( $button['id'] ) ); ?>" href="<?php echo esc_url( $button['url'] ); ?>" class="rkit-notice-button <?php echo esc_attr( $button['class'] ); ?>">
 									<?php if ( ! empty( $button['icon'] ) ) : ?>
 										<i class="notice-icon <?php echo esc_attr( $button['icon'] ); ?>"></i>
 									<?php endif; ?>
@@ -343,7 +343,7 @@ if ( ! class_exists( '\Oxaim\Libs\Notice' ) ) :
 					<?php endif; ?>
 
 				<?php else : ?>
-					<?php echo $this->html  ?>
+					<?php echo wp_kses_post( $this->html ); ?>
 				<?php endif; ?>
 
 			</div>
@@ -367,13 +367,17 @@ if ( ! class_exists( '\Oxaim\Libs\Notice' ) ) :
 
 		public static function dismiss_ajax_call() {
 
-			if( empty( $_POST['nonce'] ) || !wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'rkit-notices' ) ){
-				return false;
+			if ( empty( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'rkit-notices' ) ) {
+				wp_send_json_error( 'Invalid nonce', 403 );
+			}
+
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_send_json_error( 'Access denied', 403 );
 			}
 
 			$notice_id    = ( isset( $_POST['notice_id'] ) ) ? sanitize_text_field( wp_unslash( $_POST['notice_id'] ) ) : '';
 			$dismissible  = ( isset( $_POST['dismissible'] ) ) ? sanitize_text_field( wp_unslash( $_POST['dismissible'] ) ) : '';
-			$expired_time = ( isset( $_POST['expired_time'] ) ) ? sanitize_text_field( wp_unslash( $_POST['expired_time'] ) ) : '';
+			$expired_time = ( isset( $_POST['expired_time'] ) ) ? absint( wp_unslash( $_POST['expired_time'] ) ) : 0;
 
 			if ( ! empty( $notice_id ) ) {
 				if ( 'user' === $dismissible ) {
@@ -387,7 +391,7 @@ if ( ! class_exists( '\Oxaim\Libs\Notice' ) ) :
 
 			wp_send_json_error();
 		}
-	
+
 		public static function enqueue_scripts() {
 			echo "
 			<script>
@@ -488,10 +492,10 @@ if ( ! class_exists( '\Oxaim\Libs\Notice' ) ) :
             </style>
 		";
 		}
-	
+
 
 		private static $instance;
-	
+
 		/**
 		 * Method: instance -> Return Notice module class instance
 		 *

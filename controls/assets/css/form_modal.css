@@ -35,7 +35,7 @@
 }
 
 .rform-editform-modal,
-.modal {
+.rform-modal {
   display: none;
   /* Hidden by default */
   position: fixed;
@@ -91,7 +91,7 @@
   background-color: #555;
 }
 
-.modal-content {
+.rform-modal .modal-content {
   display: flex;
   gap: 5px;
   flex-direction: column;
@@ -275,15 +275,15 @@
 }
 
 /* The Close Button */
-.close {
+.rform-modal .close {
   color: rgb(255, 255, 255);
   float: right;
   font-size: 28px;
   font-weight: bold;
 }
 
-.close:hover,
-.close:focus {
+.rform-modal .close:hover,
+.rform-modal .close:focus {
   color: black;
   text-decoration: none;
   cursor: pointer;
@@ -590,4 +590,35 @@ input:checked + .slider:before {
 
 .m-0 {
   margin: 0px;
+}
+
+.rform-modal-btn .icon-loading {
+  display: none;
+  width: 18px;
+  height: 18px;
+}
+
+.rform-modal-btn.loading .icon-loading {
+  display: inline-block;
+  animation: rotate 1s linear infinite;
+}
+
+.rform-modal-btn.loading > *:not(.icon-loading) {
+  display: none;
+}
+
+.rform-modal-btn.loading::after {
+  content: 'Saving';
+  display: inline-block;
+  margin-left: 0.5rem;
+}
+
+@keyframes rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
 }

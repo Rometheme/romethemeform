@@ -1,10 +1,10 @@
 === RTMForm – Contact Form, Multi-Step Forms & Form Templates for Elementor ===
 Contributors: dickoandrean
 Tags: form ,elementor form, custom form , contact form builder
-Requires at least: 6.8
-Tested up to: 7.1.0
-Requires PHP: 8.3
-Stable tag: 1.2.9
+Requires at least: 6.0
+Tested up to: 6.8
+Requires PHP: 7.4
+Stable tag: 1.3.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -144,6 +144,12 @@ Login your WordPress dashboard,  From the left menu click the RTMForm icon.
 You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team help validate, triage and handle any security vulnerabilities. [Report a security vulnerability.]( https://patchstack.com/database/vdp/9e5fbea0-7d92-4f54-9248-81fe7b68a10b )
 
 == Changelog ==
+Version 1.3.0 - December 21, 2026
+* Added Standalone mode with built-in WordPress React dashboard (no longer requires RTMKit)
+* Added automatic integration with RTMKit when RTMKit is installed and active
+* Added bundled RTMIcon font and Elementor editor panel styles for Standalone mode
+* Security Update
+
 Version 1.2.9 - December 2 , 2026
 * compatibility with RTMKit V.3
 

@@ -163,6 +163,22 @@ jQuery(window).on("elementor/frontend/init", function () {
         return $form.find('[aria-invalid="true"]').length === 0;
       }
 
+      function extractErrorMessage(payload, fallback) {
+        if (!payload) {
+          return fallback;
+        }
+        if (typeof payload === "string") {
+          return payload;
+        }
+        if (typeof payload.message === "string" && payload.message) {
+          return payload.message;
+        }
+        if (typeof payload.error === "string" && payload.error) {
+          return payload.error;
+        }
+        return fallback;
+      }
+
       /**
        * Upload file melalui AJAX menggunakan FormData.
        *
@@ -194,9 +210,10 @@ jQuery(window).on("elementor/frontend/init", function () {
               if (!response || response.success !== true) {
                 reject(
                   new Error(
-                    response && response.data
-                      ? response.data
-                      : "Upload file gagal.",
+                    extractErrorMessage(
+                      response && response.data,
+                      "Upload file gagal.",
+                    ),
                   ),
                 );
                 return;
@@ -226,9 +243,10 @@ jQuery(window).on("elementor/frontend/init", function () {
             error: function (jqXHR, textStatus, errorThrown) {
               reject(
                 new Error(
-                  jqXHR.responseJSON && jqXHR.responseJSON.data
-                    ? jqXHR.responseJSON.data
-                    : errorThrown || textStatus || "Upload file gagal.",
+                  extractErrorMessage(
+                    jqXHR.responseJSON && jqXHR.responseJSON.data,
+                    errorThrown || textStatus || "Upload file gagal.",
+                  ),
                 ),
               );
             },
@@ -253,9 +271,10 @@ jQuery(window).on("elementor/frontend/init", function () {
               } else {
                 reject(
                   new Error(
-                    response && response.data
-                      ? response.data
-                      : "Form gagal dikirim.",
+                    extractErrorMessage(
+                      response && response.data,
+                      "Form gagal dikirim.",
+                    ),
                   ),
                 );
               }
@@ -264,9 +283,10 @@ jQuery(window).on("elementor/frontend/init", function () {
             error: function (jqXHR, textStatus, errorThrown) {
               reject(
                 new Error(
-                  jqXHR.responseJSON && jqXHR.responseJSON.data
-                    ? jqXHR.responseJSON.data
-                    : errorThrown || textStatus || "Submit form gagal.",
+                  extractErrorMessage(
+                    jqXHR.responseJSON && jqXHR.responseJSON.data,
+                    errorThrown || textStatus || "Submit form gagal.",
+                  ),
                 ),
               );
             },
@@ -304,7 +324,6 @@ jQuery(window).on("elementor/frontend/init", function () {
         const formId = $form.attr("data-form");
 
         if (!formId) {
-          console.error("RTMForm: atribut data-form tidak ditemukan.");
           return;
         }
 
@@ -358,8 +377,35 @@ jQuery(window).on("elementor/frontend/init", function () {
             });
           }
 
-          // Pertahankan token reCAPTCHA jika tersedia.
-          const captchaToken = $form.find(".rform-recaptcha-token").val();
+          // Pertahankan token reCAPTCHA v2 atau v3 jika tersedia.
+          let captchaToken = "";
+          const $recaptchaV3 = $form.find(".rform-recaptcha-token").first();
+          const $recaptchaV2 = $form.find(".rform-recaptcha-v2").first();
+
+          if ($recaptchaV3.length) {
+            const siteKey = $recaptchaV3.data("sitekey");
+            if (
+              siteKey &&
+              typeof generateRecaptchaToken === "function" &&
+              typeof grecaptcha !== "undefined"
+            ) {
+              captchaToken = await generateRecaptchaToken("submit", siteKey);
+              $recaptchaV3.val(captchaToken);
+            } else {
+              captchaToken = $recaptchaV3.val() || "";
+            }
+          } else if ($recaptchaV2.length) {
+            const widgetId = $recaptchaV2.data("recaptcha-widget-id");
+            if (typeof grecaptcha !== "undefined") {
+              captchaToken =
+                widgetId !== undefined
+                  ? grecaptcha.getResponse(widgetId)
+                  : grecaptcha.getResponse();
+            } else {
+              captchaToken =
+                $form.find('textarea[name="g-recaptcha-response"]').val() || "";
+            }
+          }
 
           const dataSending = {
             action: "rformsendform",
@@ -412,24 +458,15 @@ jQuery(window).on("elementor/frontend/init", function () {
 
                 if (["http:", "https:"].includes(parsedRedirectUrl.protocol)) {
                   window.location.assign(parsedRedirectUrl.href);
-                } else {
-                  console.warn(
-                    "RTMForm: Invalid redirect URL. Please include http:// or https://.",
-                  );
                 }
               } catch (redirectError) {
-                console.warn(
-                  "RTMForm: URL redirect is not valid.",
-                  redirectError,
-                );
+                // Ignore invalid redirect URL.
               }
             }
           }
         } catch (submitError) {
           status = "failed";
           error = submitError;
-
-          console.error("RTMForm submit error:", error);
 
           /**
            * EVENT: FAILED SEND
@@ -495,39 +532,4 @@ jQuery(window).on("elementor/frontend/init", function () {
         });
     },
   );
-});
-
-/**
- * Callback reCAPTCHA.
- */
-function onRecaptchaSuccess() {
-  console.log("Recaptcha berhasil diselesaikan!");
-}
-
-function onRecaptchaExpired() {
-  console.log("Recaptcha telah kedaluwarsa. Silakan selesaikan lagi.");
-}
-
-/**
- * ============================================================
- * RTMFORM CUSTOM EVENT LISTENERS
- * ============================================================
- *
- * Contoh listener untuk menangkap seluruh custom event RTMForm.
- */
-
-jQuery(document).on("rtmform_before_submit", "form", function (event, data) {
-  console.log("RTMForm: Before Send", data);
-});
-
-jQuery(document).on("rtmform_after_submit", "form", function (event, data) {
-  console.log("RTMForm: After Send", data);
-});
-
-jQuery(document).on("rtmform_submit_success", "form", function (event, data) {
-  console.log("RTMForm: Success Send", data);
-});
-
-jQuery(document).on("rtmform_submit_failed", "form", function (event, data) {
-  console.log("RTMForm: Failed Send", data);
 });

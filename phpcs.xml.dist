@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<ruleset name="RTMForm">
+	<description>WordPress Coding Standards for RTMForm (romethemeform).</description>
+
+	<file>.</file>
+
+	<exclude-pattern>/vendor/*</exclude-pattern>
+	<exclude-pattern>/node_modules/*</exclude-pattern>
+	<exclude-pattern>/standalone/node_modules/*</exclude-pattern>
+	<exclude-pattern>/standalone/build/*</exclude-pattern>
+	<exclude-pattern>/.git/*</exclude-pattern>
+	<exclude-pattern>/bootstrap/*</exclude-pattern>
+
+	<arg name="extensions" value="php"/>
+	<arg name="colors"/>
+	<arg value="sp"/>
+
+	<config name="minimum_wp_version" value="6.0"/>
+	<config name="testVersion" value="7.4-"/>
+
+	<rule ref="WordPress">
+		<!-- Existing filenames preserved for backwards compatibility (e.g. rtmkit_menus). -->
+		<exclude name="WordPress.Files.FileName.NotHyphenatedLowercase">
+			<exclude-pattern>/controls/form_controls.php</exclude-pattern>
+			<exclude-pattern>/modules/form/views/form_settings.php</exclude-pattern>
+		</exclude>
+		<exclude name="WordPress.Files.FileName.InvalidClassFileName">
+			<exclude-pattern>/controls/form_controls.php</exclude-pattern>
+			<exclude-pattern>/modules/form/views/form_settings.php</exclude-pattern>
+		</exclude>
+	</rule>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="romethemeform"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>

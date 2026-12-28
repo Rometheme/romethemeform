@@ -9,37 +9,39 @@ jQuery(window).on("elementor/frontend/init", function () {
         const recaptchaV3Elements = $scope.find(".rform-recaptcha-token");
         if (recaptchaV2Elements.length > 0) {
           recaptchaV2Elements.each(function () {
-            const siteKey = $(this).data("sitekey");
-            const theme = $(this).data("theme") ?? "light";
+            const $el = $(this);
+            const siteKey = $el.data("sitekey");
+            const theme = $el.data("theme") ?? "light";
             let verificationDone = false;
             const thisEl = this;
+            let widgetId;
             grecaptcha.ready(function () {
-              grecaptcha.render(thisEl, {
+              widgetId = grecaptcha.render(thisEl, {
                 sitekey: siteKey,
                 theme: theme,
-                callback: function (token) {
-                  // You can store the token in a hidden input or send it to your server here
+                callback: function () {
                   verificationDone = true;
                   $scope
                     .find(".rform-recaptcha-wrapper")
                     .removeAttr("aria-invalid");
                 },
                 "expired-callback": function () {
-                  grecaptcha.reset();
+                  if (widgetId !== undefined) {
+                    grecaptcha.reset(widgetId);
+                  } else {
+                    grecaptcha.reset();
+                  }
                   verificationDone = false;
                   $scope
                     .find(".rform-recaptcha-wrapper")
                     .attr("aria-invalid", "true");
                 },
               });
+              $el.data("recaptcha-widget-id", widgetId);
             });
-            $form
-              .find("button.rform-button-submit")[0]
-              .addEventListener("click", function () {
-                console.log(
-                  "Form submitted with reCAPTCHA token:",
-                  grecaptcha.getResponse(),
-                );
+            const submitBtn = $form.find("button.rform-button-submit")[0];
+            if (submitBtn) {
+              submitBtn.addEventListener("click", function () {
                 if (!verificationDone) {
                   $scope
                     .find(".rform-recaptcha-wrapper")
@@ -50,25 +52,17 @@ jQuery(window).on("elementor/frontend/init", function () {
                     .removeAttr("aria-invalid");
                 }
               });
+            }
           });
         } else if (recaptchaV3Elements.length > 0) {
-          // console.log("reCAPTCHA v3 detected, executing...");
           recaptchaV3Elements.each(function () {
-            const siteKey = $(this).data("sitekey");
+            const $el = $(this);
+            const siteKey = $el.data("sitekey");
             grecaptcha.ready(function () {
               grecaptcha
                 .execute(siteKey, { action: "submit" })
                 .then(function (token) {
-                  recaptchaV3Elements.val(token);
-                  $form
-                    .find("button.rform-button-submit")[0]
-                    .addEventListener("click", function () {
-                      const newToken = generateRecaptchaToken(
-                        "submit",
-                        siteKey,
-                      );
-                      recaptchaV3Elements.val(newToken);
-                    });
+                  $el.val(token);
                 });
             });
           });
