@@ -1,29 +1,109 @@
-name: Build RTMForm Plugin ZIP
+name: Release RTMForm Plugin
+
 on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to release (e.g. v1.3.0)'
+        required: false
+        type: string
+
 permissions:
   contents: write
-  
+
 jobs:
-  build:
+  build-and-release:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v3
-      - name: Create ZIP
-        run: |
-          mkdir -p ../build/romethemeform
-          cp -r . ../build/romethemeform/
-          cd ../build/romethemeform
-          rm -rf .git .github .gitignore .gitattributes .babelrc
-          rm -f composer.json composer.lock package.json package-lock.json yarn.lock
-          rm -f babel.config.js babel.config.json
-          rm -rf node_modules src
-          cd ..
-          zip -r romethemeform.zip romethemeform/
-          mv romethemeform.zip $GITHUB_WORKSPACE/
-      - name: Upload Release
-        uses: softprops/action-gh-release@v1
+      - name: Checkout repository
+        uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: standalone/package-lock.json
+
+      - name: Validate tag matches plugin version
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.tag != ''
+        run: |
+          RAW_TAG="${{ inputs.tag || github.ref_name }}"
+          TAG_VERSION="${RAW_TAG#v}"
+          HEADER_VERSION=$(php -r 'echo preg_match("/Version:\s*([0-9]+\.[0-9]+\.[0-9]+)/", file_get_contents("rometheme-form.php"), $m) ? $m[1] : "";')
+          FUNC_VERSION=$(php -r 'echo preg_match("/rform_version\(\)\s*\{[^}]*return\s*[\x27\"]([0-9]+\.[0-9]+\.[0-9]+)[\x27\"]/", file_get_contents("rometheme-form.php"), $m) ? $m[1] : "";')
+          README_VERSION=$(php -r 'echo preg_match("/Stable tag:\s*([0-9]+\.[0-9]+\.[0-9]+)/", file_get_contents("readme.txt"), $m) ? $m[1] : "";')
+
+          echo "Tag version:     $TAG_VERSION"
+          echo "Header version:  $HEADER_VERSION"
+          echo "Function version:$FUNC_VERSION"
+          echo "Readme version:  $README_VERSION"
+
+          if [ "$TAG_VERSION" != "$HEADER_VERSION" ] || [ "$TAG_VERSION" != "$FUNC_VERSION" ] || [ "$TAG_VERSION" != "$README_VERSION" ]; then
+            echo "::error::Version mismatch! Ensure tag ($TAG_VERSION), rometheme-form.php header ($HEADER_VERSION), rform_version() ($FUNC_VERSION), and readme.txt Stable tag ($README_VERSION) all match."
+            exit 1
+          fi
+
+      - name: PHP syntax lint
+        run: |
+          find . -type f -name '*.php' \
+            -not -path './vendor/*' \
+            -not -path './node_modules/*' \
+            -not -path './standalone/node_modules/*' \
+            -not -path './.git/*' \
+            -exec php -l {} +
+
+      - name: Run WPCS check (informational)
+        continue-on-error: true
+        run: |
+          composer install --no-interaction --prefer-dist
+          ./vendor/bin/phpcs --standard=phpcs.xml.dist --report=summary
+
+      - name: Build standalone React dashboard & QuickStart bundles
+        working-directory: standalone
+        run: |
+          npm ci
+          npm run build
+
+      - name: Package plugin ZIP
+        run: |
+          rm -rf ../release-build romethemeform.zip
+          mkdir -p ../release-build/romethemeform
+          cp -r . ../release-build/romethemeform/
+          cd ../release-build/romethemeform
+
+          # Remove development, VCS, and build-source files (keep standalone/build/)
+          rm -rf .git .github vendor node_modules tests
+          rm -rf standalone/node_modules standalone/src standalone/assets
+          rm -f .gitignore .gitattributes .distignore .DS_Store
+          rm -f composer.json composer.lock phpcs.xml phpcs.xml.dist phpunit.xml*
+          rm -f package.json package-lock.json yarn.lock babel.config.js babel.config.json
+          rm -f standalone/package.json standalone/package-lock.json standalone/webpack.config.js
+          rm -f README.md README_STANDALONE.md
+          find . -name '*.map' -o -name '*.log' | xargs -r rm -f
+
+          cd ..
+          zip -rq romethemeform.zip romethemeform/
+          mv romethemeform.zip "$GITHUB_WORKSPACE/romethemeform.zip"
+          ls -lh "$GITHUB_WORKSPACE/romethemeform.zip"
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.tag != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          name: RTMForm ${{ inputs.tag || github.ref_name }}
           files: romethemeform.zip
+          generate_release_notes: true
