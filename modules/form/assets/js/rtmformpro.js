@@ -1,0 +1,82 @@
+jQuery(window).on("elementor:init", () => {
+  const e = window.elementor;
+  e.on("preview:loaded", function () {
+    if (rtmformpro.is_pro === "false") {
+      e.hooks.addFilter("panel/elements/regionViews", function (panel) {
+        const intval = setInterval(function () {
+          var el = e.panel.$el.find(
+            "#elementor-panel-category-romethemeform_form_fields",
+          );
+          if (el.length) {
+            var panelItems = el.find(".elementor-panel-category-items");
+            const panelBtn = el.find(".elementor-panel-category-title");
+            const upgradeCategoryUrl =
+              (rtmformpro.upgrade_url && rtmformpro.upgrade_url.category) ||
+              "https://store.rometheme.net/pricing";
+            const upgradeDialogUrl =
+              (rtmformpro.upgrade_url && rtmformpro.upgrade_url.dialog) ||
+              "https://store.rometheme.net/pricing";
+            const proBadge =
+              jQuery(`<span class="elementor-panel-heading-promotion">
+				<a href="${upgradeCategoryUrl}" target="_blank" style="color: #00cea6;">
+					<i class="eicon-upgrade-crown"></i>Upgrade</a>
+			</span>`);
+            panelBtn.append(proBadge);
+            el.show();
+            jQuery.each(rtmformpro.widgets, function (index, val) {
+              if (val["status"] == true) {
+                var elWrapper = jQuery(
+                  '<div class="elementor-element-wrapper elementor-element--promotion"></div>',
+                );
+                var ele = jQuery('<div class="elementor-element"></div>');
+                var lockIcon = jQuery('<i class="eicon-upgrade-crown-full"></i>');
+                var icon = jQuery(
+                  '<div class="icon"><i class="rkit-widget-icon rkit-widget-locked ' +
+                    val["icon"] +
+                    '" aria-hidden="true"></i></div>',
+                );
+                var title = jQuery(
+                  '<div class="title-wrapper"><div class="title">' +
+                    val["name"] +
+                    "</div></div>",
+                );
+                // ele.append(lockIcon);
+                ele.append(icon);
+                ele.append(title);
+                elWrapper.append(ele);
+                elWrapper.click(function () {
+                  e.promotion.showDialog({
+                    // translators: %s: Widget Title.
+                    title: wp.i18n.sprintf(
+                      wp.i18n.__("%s Widget", "romethemeform"),
+                      val["name"],
+                    ),
+                    content: wp.i18n.sprintf(
+                      wp.i18n.__(
+                        "%s simplifies the web design process with professional tools, enabling a smoother, faster, and more intuitive website creation experience.",
+                        "romethemeform",
+                      ),
+                      val["name"],
+                    ),
+                    position: {
+                      blockStart: "-10",
+                    },
+                    targetElement: elWrapper,
+                    actionButton: {
+                      url: upgradeDialogUrl,
+                      text: "Upgrade Now",
+                      classes: ["elementor-button", "go-pro"],
+                    },
+                  });
+                });
+                panelItems.append(elWrapper);
+              }
+            });
+          }
+          clearInterval(intval);
+        }, 100);
+        return panel;
+      });
+    }
+  });
+});

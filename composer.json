@@ -1,0 +1,23 @@
+{
+	"name": "rometheme/romethemeform",
+	"description": "RTMForm Builder — The Advanced Form Builder for Elementor",
+	"type": "wordpress-plugin",
+	"license": "GPL-3.0-or-later",
+	"require": {
+		"php": ">=7.4"
+	},
+	"require-dev": {
+		"squizlabs/php_codesniffer": "^3.13",
+		"wp-coding-standards/wpcs": "^3.4"
+	},
+	"scripts": {
+		"lint": "find . -type f -name '*.php' -not -path '*/node_modules/*' -not -path '*/vendor/*' -not -path '*/.git/*' -exec php -l {} +",
+		"phpcs": "phpcs --standard=phpcs.xml.dist -s",
+		"phpcbf": "phpcbf --standard=phpcs.xml.dist"
+	},
+	"config": {
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true
+		}
+	}
+}

@@ -1,13 +1,10 @@
 @font-face {
   font-family: 'rtmicon';
-  src:  url('../fonts/rtmicon.eot?554c36');
-  src:  url('../fonts/rtmicon.eot?554c36#iefix') format('embedded-opentype'),
-    url('../fonts/rtmicon.ttf?554c36') format('truetype'),
-    url('../fonts/rtmicon.woff?554c36') format('woff'),
-    url('../fonts/rtmicon.svg?554c36#rtmicon') format('svg');
+  src: url('../fonts/rtmicon.woff2?554c36') format('woff2'),
+    url('../fonts/rtmicon.woff?554c36') format('woff');
   font-weight: normal;
   font-style: normal;
-  font-display: block;
+  font-display: swap;
 }
 
 .rtmicon {

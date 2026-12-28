@@ -1,17 +1,19 @@
 jQuery(document).ready(($) => {
-    $('.rform-deserve-btn').click(() => {
-        window.open('https://wordpress.org/support/plugin/romethemeform/reviews/' , '_blank');
+    $('.rform-deserve-btn').on('click', () => {
+        window.open('https://wordpress.org/support/plugin/romethemeform/reviews/', '_blank');
+        if (typeof rformNoticeAjax === 'undefined') {
+            return;
+        }
         $.ajax({
-            type: 'post',
-            url: ajax_url.ajax_url,
-            data: { 'action': 'remove_notice' },
-            success: (data) => {
-                console.log('Love Using RomethemeForm For Elementor')
+            type: 'POST',
+            url: rformNoticeAjax.ajax_url,
+            data: {
+                action: 'rform_remove_notice',
+                nonce: rformNoticeAjax.nonce
+            },
+            success: () => {
                 $('#rform-notices').remove();
-            },
-            error: function (jqXHR, textStatus, errorThrown) {
-                console.error("The following error occured: " + textStatus, errorThrown);
-            },
+            }
         });
-    })
+    });
 });
